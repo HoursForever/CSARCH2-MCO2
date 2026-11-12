@@ -1,25 +1,54 @@
-
+import struct
 import tkinter as tk
+from tkinter import messagebox, simpledialog
 
-def say_hi():
-   print("")
 
-#IEEE Window
 class IEEEWindow:
-    def __init__(self, master):
-        new_window = tk.Toplevel(master)
-        new_window.title("IEEE Window")
-        new_window.geometry("250x150")
-        new_window.configure(bg="white")
 
-        button_frame = tk.Frame(new_window, bg="white")
-        button_frame.pack(pady=10)
+  def __init__(self, master):
+    self.master = master
+    self.window = tk.Toplevel(master)
+    self.window.title("IEEE754 Window")
+    self.window.geometry("450x150")
+    self.window.configure(bg="white")
 
-        Rndbtn1 = tk.Button(button_frame, text="Truncate", command=say_hi, bg="black", fg="white", width = 35)
-        Rndbtn1.pack(pady=2)
-        Rndbtn2 = tk.Button(button_frame, text="Round up", command=say_hi, bg="black", fg="white", width = 35)
-        Rndbtn2.pack(pady=2)
-        Rndbtn3 = tk.Button(button_frame, text="Round down", command=say_hi, bg="black", fg="white", width = 35)
-        Rndbtn3.pack(pady=2)
-        Rndbtn4 = tk.Button(button_frame, text="R Ties to even", command=say_hi, bg="black", fg="white", width = 35)
-        Rndbtn4.pack(pady=2)
+    num = simpledialog.askfloat("Num", "                   Input a number                   ")
+    if num is None:
+      self.window.destroy()
+      return
+
+    try:
+
+      [packed_bits] = struct.unpack(">Q", struct.pack(">d", num))
+
+      binary_str = f"{packed_bits:064b}"
+
+      hex_representation = hex(packed_bits)
+
+      lst = [
+          ("Method", "Result"),
+          ("Binary", str(binary_str)),
+          ("Hex", str(hex_representation)),
+      ]
+
+      total_rows = len(lst)
+      total_columns = len(lst[0])
+
+      for i in range(total_rows):
+        for j in range(total_columns):
+
+          col_width = 55 if j == 1 else 10
+          e = tk.Entry(
+              self.window,
+              width=col_width,
+              fg="black",
+              font=("Arial", 10, "bold"),
+              justify="center",
+          )
+          e.grid(row=i, column=j, padx=5, pady=5)
+          e.insert(tk.END, lst[i][j])
+          e.config(state="readonly")
+
+    except Exception as e:
+      messagebox.showerror("Error", f"An error occurred: {e}")
+      self.window.destroy()
