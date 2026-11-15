@@ -27,7 +27,7 @@ class IEEEWindow:
       mantissa = binary_str[12:]
       spaced_binary = f"{sign} {exponent} {mantissa}"
 
-      hex_representation = hex(packed_bits)
+      hex_representation = hex(packed_bits).upper()
 
       lst = [
           ("Method", "Result"),

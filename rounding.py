@@ -9,7 +9,7 @@ class RoundingWindow:
         self.master = master
         self.window = tk.Toplevel(master)
         self.window.title("Rounding Window")
-        self.window.geometry("250x150")
+        self.window.geometry("250x100")
         self.window.configure(bg="white")
 
 
@@ -26,7 +26,7 @@ class RoundingWindow:
         Decimal_Window(self.window)
 
     def open_Binary_Window(self):
-        messagebox.showinfo("Binary", "Binary window not implemented yet.")
+        Binary_Window(self.window)
 
 
 class Decimal_Window:

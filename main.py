@@ -8,7 +8,7 @@ class MainWindow:
     def __init__(self, root):
         self.root = root
         self.root.title("CSARCH Group 5")
-        self.root.geometry("400x300")
+        self.root.geometry("300x150")
         self.root.configure(bg="white")
 
         button_frame = tk.Frame(root, bg="white")
