@@ -9,7 +9,7 @@ class IEEEWindow:
     self.master = master
     self.window = tk.Toplevel(master)
     self.window.title("IEEE754 Window")
-    self.window.geometry("450x150")
+    self.window.geometry("750x150")
     self.window.configure(bg="white")
 
     num = simpledialog.askfloat("Num", "                   Input a number                   ")
@@ -18,16 +18,20 @@ class IEEEWindow:
       return
 
     try:
-
       [packed_bits] = struct.unpack(">Q", struct.pack(">d", num))
 
       binary_str = f"{packed_bits:064b}"
+
+      sign = binary_str[0]
+      exponent = binary_str[1:12]
+      mantissa = binary_str[12:]
+      spaced_binary = f"{sign} {exponent} {mantissa}"
 
       hex_representation = hex(packed_bits)
 
       lst = [
           ("Method", "Result"),
-          ("Binary", str(binary_str)),
+          ("Binary", spaced_binary),
           ("Hex", str(hex_representation)),
       ]
 
@@ -37,7 +41,7 @@ class IEEEWindow:
       for i in range(total_rows):
         for j in range(total_columns):
 
-          col_width = 55 if j == 1 else 10
+          col_width = 70 if j == 1 else 10
           e = tk.Entry(
               self.window,
               width=col_width,
