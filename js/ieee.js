@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
             errEl.textContent = err.message;
         }
     });
-})
+});
 
 function convertToDecimal64(decimalValue) {
     const decimalNumber = normalizeDecimal(decimalValue);
@@ -110,7 +110,7 @@ function normalizeDecimal(decimalValue) {
             normalizedDecimal.numberValue = whole + decimal;
             normalizedDecimal.exponentValue = Number(exponent) - decimal.length;
         }
-
+        console.log(d)
         return normalizedDecimal;
     }
     catch (error) {
