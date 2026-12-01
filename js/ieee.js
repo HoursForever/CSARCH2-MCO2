@@ -13,11 +13,11 @@ document.addEventListener("DOMContentLoaded", () => {
         errEl.textContent = "";
         try {
             const res = convertToDecimal64(inputEl.value.trim());
-            classEl.textContent = "Normal";
+            classEl.textContent = res.type;
             const combinedString = `${res.sign} ${res.combination} ${res.exponent} ${res.coefficient[0]} ${res.coefficient[1]} ${res.coefficient[2]} ${res.coefficient[3]} ${res.coefficient[4]}`;
             const noSpaceString = combinedString.replaceAll(" ", "")
             binEl.textContent = combinedString;
-            hexEl.textContent = BigInt("0b" + noSpaceString).toString(16).toUpperCase();
+            hexEl.textContent = BigInt("0b" + noSpaceString).toString(16).toUpperCase().padStart(16, "0");
         } 
         catch (err) {
             errEl.textContent = err.message;
@@ -27,58 +27,80 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function convertToDecimal64(decimalValue) {
     const decimalNumber = normalizeDecimal(decimalValue);
-    // console.log(decimalNumber)
     const decimal64 = {
+        type: "Normal",
         sign: "0",
         combination: "00000",
         exponent: "00000000",
-        coefficient: ""
+        coefficient: Array(5).fill("0000000000")
     };
-    const decimal = decimalNumber.numberValue.replace("-", "");
-    const paddedDecimal = decimal.padStart(16, "0");
-    const exponentBias = decimalNumber.exponentValue + 398;
-    const exponentBinary = exponentBias.toString(2).padStart(10, "0");
-    const MSD = Number(paddedDecimal[0]);
-    const coefficient = paddedDecimal.slice(1);
-    const coefficientBinary = Array(5).fill("0000000000");
 
-    if(Number(decimalNumber.numberValue) < 0) {
-        decimal64.sign = "1";
+    if(!Number.isNaN(decimalNumber)) {
+        if (decimalNumber.exponentValue >= -398 && decimalNumber.exponentValue <= 369) {
+            const decimal = decimalNumber.numberValue.replace("-", "");
+            const paddedDecimal = decimal.padStart(16, "0");
+            const exponentBias = decimalNumber.exponentValue + 398;
+            const exponentBinary = exponentBias.toString(2).padStart(10, "0");
+            const MSD = Number(paddedDecimal[0]);
+            const coefficient = paddedDecimal.slice(1);
+
+            if(decimalValue[0] === "-") {
+                decimal64.sign = "1";
+            }
+
+            if (Number(decimalNumber.numberValue) == 0) {
+                decimal64.type = decimal64.sign === "1" ? "Negative Zero" : "Positive Zero";
+            }
+
+            decimal64.exponent = exponentBinary.slice(-8);
+
+            if(MSD < 8) {
+                const comb1 = exponentBinary.slice(0, 2);
+                const comb2 = MSD.toString(2).padStart(3, "0");
+                decimal64.combination = comb1 + comb2;
+            }
+            else if(MSD >= 8 && MSD <= 9) {
+                const comb1 = "11";
+                const comb2 = exponentBinary.slice(0, 2);
+                const comb3 = MSD.toString(2)[3];
+                decimal64.combination = comb1 + comb2 + comb3;
+            }
+            
+            for(var i = 0; i < decimal64.coefficient.length; i++) {
+                decimal64.coefficient[i] = decimalToDPD(coefficient.slice(i*3, (i*3)+3));
+            }
+        }
+        else if(decimalNumber.exponentValue > 369) {
+            decimal64.combination = "11110";
+            decimal64.sign = decimalNumber.numberValue[0] === "-" ? "1" : "0";
+            decimal64.type = decimal64.sign === "1" ? "Negative Infinity" : "Positive Infinity";
+        }
+        else if (decimalNumber.exponentValue < -398) {
+            throw new Error("Exponent out of Decimal64 range (below -398).");
+        }
     }
-
-    decimal64.exponent = exponentBinary.slice(-8);
-
-    if(MSD < 8) {
-        const comb1 = exponentBinary.slice(0, 2);
-        const comb2 = MSD.toString(2).padStart(3, "0");
-        decimal64.combination = comb1 + comb2;
-    }
-    else if(MSD >= 8 && MSD <= 9) {
-        const comb1 = "11";
-        const comb2 = exponentBinary.slice(0, 2);
-        const comb3 = MSD.toString(2)[3];
-        decimal64.combination = comb1 + comb2 + comb3;
+    else {
+        decimal64.type = "NaN";
+        decimal64.combination = "11111";
     }
     
-    for(var i = 0; i < coefficientBinary.length; i++) {
-        coefficientBinary[i] = decimalToDPD(coefficient.slice(i*3, (i*3)+3));
-    }
-    decimal64.coefficient = coefficientBinary;
-    
-    // console.log(decimal64)
-
     return decimal64;
 }
 
 function normalizeDecimal(decimalValue) {
     try {
-        const roundedDecimal = new Decimal(decimalValue).toSignificantDigits(16).toExponential();
-        const [number, exponent] = roundedDecimal.split("e");
-        const [whole, decimal] = number.split(".");
         const normalizedDecimal = {
             numberValue: "0", 
             exponentValue: 0
         };
+        const d = new Decimal(decimalValue);
+        if (!d.isFinite()) {
+            normalizedDecimal.exponentValue = 400
+            return normalizedDecimal;
+        }
+        const roundedDecimal = d.toSignificantDigits(16).toExponential();
+        const [number, exponent] = roundedDecimal.split("e");
+        const [whole, decimal] = number.split(".");
 
         if(!decimal) {
             normalizedDecimal.numberValue = number;
