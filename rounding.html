@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CSARCH Group 5 — Rounding Methods</title>
+    <title>CSARCH Group 5 - Rounding Methods</title>
     <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -21,21 +21,21 @@
     <div class="card">
         <h2>Rounding Methods</h2>
         <div class="form-row">
-        <div class="form-group">
-            <label for="round-base">Format:</label>
-            <select id="round-base">
-            <option value="decimal">Decimal</option>
-            <option value="binary">Binary</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="round-num">Number:</label>
-            <input type="text" id="round-num" placeholder="e.g., 12.345 or 101.1101" />
-        </div>
-        <div class="form-group">
-            <label for="round-digits">Fractional Digits:</label>
-            <input type="number" id="round-digits" min="0" value="2" />
-        </div>
+            <div class="form-group">
+                <label for="round-base">Format:</label>
+                <select id="round-base">
+                    <option value="decimal">Decimal</option>
+                    <option value="binary">Binary</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="round-num">Number:</label>
+                <input type="text" id="round-num" placeholder="e.g., 12.345 or 101.1101" />
+            </div>
+            <div class="form-group">
+                <label for="round-digits">Fractional Digits:</label>
+                <input type="number" id="round-digits" min="0" value="2" />
+            </div>
         </div>
         <button type="button" id="round-btn">Calculate Rounding</button>
 
@@ -51,24 +51,24 @@
             <tbody>
                 <tr>
                     <td>Chopping</td>
-                    <td id="res-chop" class="mono">—</td>
+                    <td id="res-chop" class="mono">-</td>
                 </tr>
                 <tr>
                     <td>Round-Up</td>
-                    <td id="res-up" class="mono">—</td>
+                    <td id="res-up" class="mono">-</td>
                 </tr>
                 <tr>
                     <td>Round-Down</td>
-                    <td id="res-down" class="mono">—</td>
+                    <td id="res-down" class="mono">-</td>
                 </tr>
                 <tr>
                     <td>Round-to-Nearest Ties-to-Even</td>
-                    <td id="res-rtte" class="mono">—</td>
+                    <td id="res-rtte" class="mono">-</td>
                 </tr>
             </tbody>
         </table>
     </div>
 
-    <script type="module" src="js/rounding-page.js"></script>
+    <script type="module" src="js/rounding.js"></script>
 </body>
 </html>

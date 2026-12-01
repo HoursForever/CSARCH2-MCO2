@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSARCH Group 5 - GRS Arithmetic</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header>
+        <h1>IEEE 754 Decimal-64 Floating-Point Machine</h1>
+        <p>CSARCH Group 5</p>
+    </header>
+
+    <nav class="topnav">
+        <a class="nav-link" href="index.html">IEEE 754</a>
+        <a class="nav-link" href="rounding.html">Rounding</a>
+        <a class="nav-link active" href="arithmetic.html">GRS Arithmetic</a>
+    </nav>
+
+    <div class="card">
+        <h2>GRS Arithmetic (Subtraction &amp; Division)</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="arith-format">Operand Format:</label>
+                <select id="arith-format">
+                    <option value="decimal">Decimal</option>
+                    <option value="hex">IEEE Decimal64 Hex</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="arith-op">Operation:</label>
+                <select id="arith-op">
+                    <option value="sub">Subtraction</option>
+                    <option value="div">Division</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="arith-op1">Operand 1:</label>
+                <input type="text" id="arith-op1" placeholder="Operand 1" />
+            </div>
+            <div class="form-group">
+                <label for="arith-op2">Operand 2:</label>
+                <input type="text" id="arith-op2" placeholder="Operand 2" />
+            </div>
+        </div>
+        <button type="button" id="arith-btn">Solve Step-by-Step</button>
+
+        <p id="arith-error" class="error-text" role="alert"></p>
+
+        <h3>Step-by-Step Solution</h3>
+        <div id="arith-steps" class="steps-box">-</div>
+
+        <h3>Final Result</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Output Format</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Classification</td>
+                    <td id="arith-class">-</td>
+                </tr>
+                <tr>
+                    <td>Decimal</td>
+                    <td id="arith-dec" class="mono">-</td>
+                </tr>
+                <tr>
+                    <td>Binary (Spaced)</td>
+                    <td id="arith-bin" class="mono">-</td>
+                </tr>
+                <tr>
+                    <td>Hexadecimal</td>
+                    <td id="arith-hex" class="mono">-</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script type="module" src="js/arithmetic.js"></script>
+</body>
+</html>
