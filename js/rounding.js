@@ -38,7 +38,7 @@ function roundAll(initialValue, base, digits) {
             floor: 0,
             even: 0
         }
-        
+
         if(Number.isNaN(sigDigits)) {
             throw new Error("Digit Count is invalid!");
         }
@@ -51,10 +51,10 @@ function roundAll(initialValue, base, digits) {
         else {
             if(format == 10) {
                 const decimalValue = new Decimal(initialValue);
-                roundedValues.truncate = decimalValue.toSignificantDigits(sigDigits, Decimal.ROUND_DOWN);
-                roundedValues.ceiling = decimalValue.toSignificantDigits(sigDigits, Decimal.ROUND_CEIL);
-                roundedValues.floor = decimalValue.toSignificantDigits(sigDigits, Decimal.ROUND_FLOOR);
-                roundedValues.even = decimalValue.toSignificantDigits(sigDigits, Decimal.ROUND_HALF_EVEN);
+                roundedValues.truncate = decimalValue.toPrecision(sigDigits, Decimal.ROUND_DOWN);
+                roundedValues.ceiling = decimalValue.toPrecision(sigDigits, Decimal.ROUND_CEIL);
+                roundedValues.floor = decimalValue.toPrecision(sigDigits, Decimal.ROUND_FLOOR);
+                roundedValues.even = decimalValue.toPrecision(sigDigits, Decimal.ROUND_HALF_EVEN);
             }
 
             return roundedValues;
