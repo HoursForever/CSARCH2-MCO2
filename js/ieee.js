@@ -1,138 +1,142 @@
-import Decimal from 'https://esm.sh/decimal.js@10';
-Decimal.set({rounding: Decimal.ROUND_HALF_EVEN});
+/**
+ * UI Controller for Spec 1: Decimal to IEEE 754 Decimal64 (DPD) Converter
+ */
+(function () {
+    "use strict";
 
-document.addEventListener("DOMContentLoaded", () => {
-    const inputEl = document.getElementById("ieee-input");
-    const btnEl = document.getElementById("ieee-convert-btn");
-    const errEl = document.getElementById("ieee-error");
-    const classEl = document.getElementById("ieee-class");
-    const binEl = document.getElementById("ieee-bin");
-    const hexEl = document.getElementById("ieee-hex");
+    document.addEventListener("DOMContentLoaded", () => {
+        const inputEl = document.getElementById("ieee-input");
+        const btnEl = document.getElementById("ieee-convert-btn");
+        const clearEl = document.getElementById("ieee-clear-btn");
+        const errEl = document.getElementById("ieee-error");
+        const classEl = document.getElementById("ieee-class");
+        const decValEl = document.getElementById("ieee-dec-val");
+        const binEl = document.getElementById("ieee-bin");
+        const hexEl = document.getElementById("ieee-hex");
+        const breakdownEl = document.getElementById("ieee-breakdown");
+        const flagsEl = document.getElementById("ieee-flags");
 
-    btnEl.addEventListener("click", () => {
-        errEl.textContent = "";
-        try {
-            const res = convertToDecimal64(inputEl.value.trim());
-            classEl.textContent = res.type;
-            const combinedString = `${res.sign} ${res.combination} ${res.exponent} ${res.coefficient[0]} ${res.coefficient[1]} ${res.coefficient[2]} ${res.coefficient[3]} ${res.coefficient[4]}`;
-            const noSpaceString = combinedString.replaceAll(" ", "")
-            binEl.textContent = combinedString;
-            hexEl.textContent = BigInt("0b" + noSpaceString).toString(16).toUpperCase().padStart(16, "0");
-        } 
-        catch (err) {
-            errEl.textContent = err.message;
+        function resetOutputs() {
+            classEl.textContent = "-";
+            if (decValEl) decValEl.textContent = "-";
+            binEl.textContent = "-";
+            hexEl.textContent = "-";
+            if (breakdownEl) breakdownEl.innerHTML = "";
+            if (flagsEl) flagsEl.innerHTML = "";
         }
+
+        function renderFlags(flags) {
+            if (!flagsEl) return;
+            const badges = [];
+            if (flags.overflow) badges.push('<span class="badge badge-warn">Overflow → Infinity</span>');
+            if (flags.underflow) badges.push('<span class="badge badge-warn">Underflow</span>');
+            if (flags.inexact) badges.push('<span class="badge badge-info">Inexact (RTTE Rounded)</span>');
+            flagsEl.innerHTML = badges.join(" ");
+        }
+
+        function renderBinaryVisual(res) {
+            // Render exact spaced binary with subtle color-coded spans (preserving copyable text with spaces)
+            const parts = [
+                `<span class="bit-sign" title="Sign bit (1 bit)">${res.signBit}</span>`,
+                `<span class="bit-comb" title="Combination field (5 bits)">${res.combination}</span>`,
+                `<span class="bit-exp" title="Exponent continuation (8 bits)">${res.expCont}</span>`,
+                ...res.dpdDeclets.map(
+                    (declet, idx) =>
+                        `<span class="bit-dpd" title="DPD Declet ${idx + 1} (10 bits)">${declet}</span>`
+                )
+            ];
+            binEl.innerHTML = parts.join(" ");
+            binEl.dataset.raw = res.binarySpaced;
+        }
+
+        function renderBreakdown(res) {
+            if (!breakdownEl) return;
+            const isFinite = res.kind === "normal" || res.kind === "subnormal" || res.kind === "zero";
+            const msd = isFinite ? res.coeffPadded[0] : "-";
+            const trailing = isFinite
+                ? [0, 1, 2, 3, 4].map((i) => res.coeffPadded.slice(1 + i * 3, 4 + i * 3)).join(" ")
+                : "-";
+
+            const rows = [
+                ["Sign Bit (1 bit)", `${res.signBit} (${res.sign === 1 ? "Negative" : "Positive"})`],
+                ["Combination Field (5 bits)", res.combination],
+                ["Exponent Continuation (8 bits)", res.expCont],
+                [
+                    "Exponent (Unbiased / Biased +398)",
+                    isFinite ? `q = ${res.exponent}  |  E_biased = ${res.biasedExponent} (${res.biasedExponent.toString(2).padStart(10, "0")})` : "Special Encoding"
+                ],
+                [
+                    "16-Digit Coefficient (MSD + 5 Declets)",
+                    isFinite ? `${msd} | ${trailing}` : (res.kind === "infinity" ? "All zeros (Infinity)" : `Payload = ${res.payload}`)
+                ],
+                ["Scientific Form", res.scientificString]
+            ];
+
+            breakdownEl.innerHTML = rows
+                .map(
+                    ([label, val]) =>
+                        `<tr><td>${label}</td><td class="mono">${val}</td></tr>`
+                )
+                .join("");
+        }
+
+        function runConvert() {
+            errEl.textContent = "";
+            try {
+                const res = window.Decimal64.convertDecimalToDecimal64(inputEl.value);
+                classEl.textContent = res.classification;
+                if (decValEl) decValEl.textContent = res.decimalString;
+                renderBinaryVisual(res);
+                hexEl.textContent = res.hex;
+                hexEl.dataset.raw = res.hex;
+                renderFlags(res.flags);
+                renderBreakdown(res);
+            } catch (err) {
+                resetOutputs();
+                errEl.textContent = err.message;
+            }
+        }
+
+        btnEl.addEventListener("click", runConvert);
+        inputEl.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                runConvert();
+            }
+        });
+
+        if (clearEl) {
+            clearEl.addEventListener("click", () => {
+                inputEl.value = "";
+                errEl.textContent = "";
+                resetOutputs();
+                inputEl.focus();
+            });
+        }
+
+        // Preset buttons
+        document.querySelectorAll("[data-ieee-preset]").forEach((chip) => {
+            chip.addEventListener("click", () => {
+                inputEl.value = chip.getAttribute("data-ieee-preset");
+                runConvert();
+            });
+        });
+
+        // Copy buttons
+        document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const target = document.getElementById(btn.getAttribute("data-copy-target"));
+                if (!target) return;
+                const text = target.dataset.raw || target.textContent.trim();
+                if (!text || text === "-") return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        const prev = btn.textContent;
+                        btn.textContent = "Copied!";
+                        setTimeout(() => { btn.textContent = prev; }, 1200);
+                    }).catch(() => {});
+                }
+            });
+        });
     });
-});
-
-function convertToDecimal64(decimalValue) {
-    const decimalNumber = normalizeDecimal(decimalValue);
-    const decimal64 = {
-        type: "-",
-        sign: "0",
-        combination: "00000",
-        exponent: "00000000",
-        coefficient: Array(5).fill("0000000000")
-    };
-
-    if(!Number.isNaN(decimalNumber)) {
-        if (decimalNumber.exponentValue >= -398 && decimalNumber.exponentValue <= 369) {
-            const decimal = decimalNumber.numberValue.replace("-", "");
-            const paddedDecimal = decimal.padStart(16, "0");
-            const exponentBias = decimalNumber.exponentValue + 398;
-            const exponentBinary = exponentBias.toString(2).padStart(10, "0");
-            const MSD = Number(paddedDecimal[0]);
-            const coefficient = paddedDecimal.slice(1);
-
-            if(decimalValue[0] === "-") {
-                decimal64.sign = "1";
-            }
-
-            if (Number(decimalNumber.numberValue) == 0) {
-                decimal64.type = decimal64.sign === "1" ? "Negative Zero" : "Positive Zero";
-            }
-
-            decimal64.exponent = exponentBinary.slice(-8);
-
-            if(MSD < 8) {
-                const comb1 = exponentBinary.slice(0, 2);
-                const comb2 = MSD.toString(2).padStart(3, "0");
-                decimal64.combination = comb1 + comb2;
-            }
-            else if(MSD >= 8 && MSD <= 9) {
-                const comb1 = "11";
-                const comb2 = exponentBinary.slice(0, 2);
-                const comb3 = MSD.toString(2)[3];
-                decimal64.combination = comb1 + comb2 + comb3;
-            }
-            
-            for(var i = 0; i < decimal64.coefficient.length; i++) {
-                decimal64.coefficient[i] = decimalToDPD(coefficient.slice(i*3, (i*3)+3));
-            }
-        }
-        else if(decimalNumber.exponentValue > 369) {
-            decimal64.combination = "11110";
-            decimal64.sign = decimalNumber.numberValue[0] === "-" ? "1" : "0";
-            decimal64.type = decimal64.sign === "1" ? "Negative Infinity" : "Positive Infinity";
-        }
-        else if (decimalNumber.exponentValue < -398) {
-            throw new Error("Exponent out of Decimal64 range (below -398).");
-        }
-    }
-    else {
-        decimal64.type = "NaN";
-        decimal64.combination = "11111";
-    }
-    
-    return decimal64;
-}
-
-function normalizeDecimal(decimalValue) {
-    try {
-        const normalizedDecimal = {
-            numberValue: "0", 
-            exponentValue: 0
-        };
-        const d = new Decimal(decimalValue);
-        if (!d.isFinite()) {
-            normalizedDecimal.exponentValue = 400
-            return normalizedDecimal;
-        }
-        const roundedDecimal = d.toSignificantDigits(16).toExponential();
-        const [number, exponent] = roundedDecimal.split("e");
-        const [whole, decimal] = number.split(".");
-
-        if(!decimal) {
-            normalizedDecimal.numberValue = number;
-            normalizedDecimal.exponentValue = Number(exponent);
-        }
-        else {
-            normalizedDecimal.numberValue = whole + decimal;
-            normalizedDecimal.exponentValue = Number(exponent) - decimal.length;
-        }
-        console.log(d)
-        return normalizedDecimal;
-    }
-    catch (error) {
-        return NaN;
-    }
-}
-
-function decimalToDPD(stringNum) {
-    const fullBcd = [...stringNum].map((ch) =>
-        Number(ch).toString(2).padStart(4, "0")
-    ).join("");
-
-    const aei = fullBcd[0] + fullBcd[4] + fullBcd[8];
-
-    switch(aei) {
-        case "000": return `${fullBcd.slice(1,4)}${fullBcd.slice(5,8)}0${fullBcd.slice(9,12)}`;
-        case "001": return `${fullBcd.slice(1,4)}${fullBcd.slice(5,8)}100${fullBcd.slice(11,12)}`;
-        case "010": return `${fullBcd.slice(1,4)}${fullBcd.slice(9,11)}${fullBcd.slice(7,8)}101${fullBcd.slice(11,12)}`;
-        case "011": return `${fullBcd.slice(1,4)}10${fullBcd.slice(7,8)}111${fullBcd.slice(11,12)}`;
-        case "100": return `${fullBcd.slice(9,11)}${fullBcd.slice(3,4)}${fullBcd.slice(5,8)}110${fullBcd.slice(11,12)}`;
-        case "101": return `${fullBcd.slice(5,7)}${fullBcd.slice(3,4)}01${fullBcd.slice(7,8)}111${fullBcd.slice(11,12)}`;
-        case "110": return `${fullBcd.slice(9,11)}${fullBcd.slice(3,4)}00${fullBcd.slice(7,8)}111${fullBcd.slice(11,12)}`;
-        case "111": return `00${fullBcd.slice(3,4)}11${fullBcd.slice(7,8)}111${fullBcd.slice(11,12)}`;
-    }
-}
+})();

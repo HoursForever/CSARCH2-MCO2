@@ -1,65 +1,339 @@
-* {
+/* ==========================================================================
+   De La Salle University (DLSU) Visual Theme — CSARCH2 Machine 5
+   Deep La Salle Forest Green (#006633 / #00592D), Crisp White (#FFFFFF),
+   Warm Alabaster (#F8FAF9), Muted Sage (#E6F2EC), Charcoal Slate (#1E293B),
+   and Soft Academic Gold (#C5A059).
+   ========================================================================== */
+
+:root {
+  /* Brand Palette */
+  --dlsu-green: #006633;
+  --dlsu-green-deep: #00592d;
+  --dlsu-green-dark: #004221;
+  --dlsu-green-hover: #004d26;
+  --dlsu-sage: #e6f2ec;
+  --dlsu-sage-hover: #d5e9df;
+  --dlsu-sage-border: #c5ddd1;
+  --dlsu-gold: #c5a059;
+  --dlsu-gold-bright: #d4af37;
+  --dlsu-gold-soft: #faf4e6;
+
+  /* Neutrals */
+  --bg-canvas: #f8faf9;
+  --surface: #ffffff;
+  --surface-subtle: #f3f7f5;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-light: #dce6e1;
+  --border-input: #b8cac0;
+
+  /* Semantic Feedback */
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --warn: #9a5b0c;
+  --warn-bg: #fffbeb;
+  --warn-border: #fde68a;
+  --info: #00592d;
+  --info-bg: #e6f2ec;
+  --info-border: #b6d8c7;
+
+  /* Console / Step Box */
+  --console-bg: #0c1f16;
+  --console-border: #183a2a;
+  --console-text: #e6f2ec;
+
+  /* Elevation & Shape */
+  --radius-card: 12px;
+  --radius-control: 6px;
+  --radius-pill: 999px;
+  --shadow-card: 0 4px 12px rgba(0, 102, 51, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-hero: 0 10px 28px rgba(0, 89, 45, 0.16);
+  --shadow-focus: 0 0 0 3px rgba(0, 102, 51, 0.18);
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  font-family: system-ui, -apple-system, sans-serif;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  max-width: 920px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-  background: #f8fafc;
-  color: #0f172a;
-}
-
-header {
-  text-align: center;
-  margin-bottom: 1rem;
-}
-
-header h1 {
-  margin: 0 0 0.25rem;
-  font-size: 1.6rem;
-}
-
-header p {
   margin: 0;
-  color: #475569;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at top center, rgba(0, 102, 51, 0.045) 0%, transparent 55%),
+    linear-gradient(180deg, #f4f8f6 0%, var(--bg-canvas) 320px);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.6;
 }
 
-.topnav {
-  display: flex;
+.page-shell {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3.25rem;
+}
+
+/* ==========================================================================
+   Hero Header — Inspired by St. La Salle Hall Neoclassical Columns
+   ========================================================================== */
+.hero-header {
+  position: relative;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.032) 0px,
+      rgba(255, 255, 255, 0.032) 18px,
+      transparent 18px,
+      transparent 44px
+    ),
+    linear-gradient(135deg, var(--dlsu-green-dark) 0%, var(--dlsu-green-deep) 48%, var(--dlsu-green) 100%);
+  color: #ffffff;
+  text-align: center;
+  padding: 2rem 2rem 1.85rem;
+  border-radius: var(--radius-card);
+  border-top: 3px solid var(--dlsu-gold);
+  box-shadow: var(--shadow-hero);
+  margin-bottom: 1.35rem;
+}
+
+.hero-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0.55) 25%,
+    var(--dlsu-gold) 50%,
+    rgba(212, 175, 55, 0.55) 75%,
+    transparent 100%
+  );
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
   gap: 0.5rem;
-  margin-bottom: 1.25rem;
+  padding: 0.25rem 0.85rem;
+  margin-bottom: 0.7rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #f4e6c1;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.hero-header h1 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.hero-header p {
+  margin: 0;
+  color: rgba(230, 242, 236, 0.9);
+  font-size: 0.94rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* ==========================================================================
+   Navigation Bar — Architectural Pill Tabs with Gold Active Accent
+   ========================================================================== */
+.topnav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  background: var(--surface);
+  padding: 0.45rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 1.5rem;
 }
 
 .nav-link {
-  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   text-align: center;
   text-decoration: none;
-  padding: 0.7rem;
-  border: 1px solid #cbd5e1;
-  background: #e2e8f0;
-  color: #0f172a;
+  padding: 0.78rem 1rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
   font-weight: 600;
-  border-radius: 1px;
+  font-size: 0.92rem;
+  border-radius: 8px;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.nav-link:hover {
+  background: var(--dlsu-sage);
+  color: var(--dlsu-green-deep);
+  border-color: var(--dlsu-sage-border);
 }
 
 .nav-link.active {
-  background: #0f172a;
+  background: linear-gradient(180deg, var(--dlsu-green) 0%, var(--dlsu-green-deep) 100%);
   color: #ffffff;
-  border-color: #0f172a;
+  border-color: var(--dlsu-green-deep);
+  box-shadow: 0 3px 10px rgba(0, 102, 51, 0.22);
 }
 
+.nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 0;
+  height: 2.5px;
+  background: var(--dlsu-gold-bright);
+  border-radius: 2px 2px 0 0;
+}
+
+.nav-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--dlsu-sage);
+  color: var(--dlsu-green-deep);
+  flex-shrink: 0;
+}
+
+.nav-link.active .nav-step {
+  background: rgba(255, 255, 255, 0.18);
+  color: #f8ecd0;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+}
+
+/* ==========================================================================
+   Main Card Container & Section Hierarchy
+   ========================================================================== */
 .card {
-  background: #ffffff;
-  padding: 1.5rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 1px;
+  background: var(--surface);
+  padding: 2rem 2.15rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.card-header {
+  position: relative;
+  padding-left: 1rem;
+  border-left: 3.5px solid var(--dlsu-green);
+  margin-bottom: 1.5rem;
+}
+
+.card-header::before {
+  content: "";
+  position: absolute;
+  left: -3.5px;
+  top: 0;
+  width: 3.5px;
+  height: 30%;
+  background: var(--dlsu-gold);
+}
+
+.card h2 {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--dlsu-green-dark);
+  line-height: 1.3;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.subtitle code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: var(--dlsu-sage);
+  color: var(--dlsu-green-deep);
+  padding: 0.1rem 0.38rem;
+  border-radius: 4px;
+  border: 1px solid var(--dlsu-sage-border);
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.85rem 0 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dlsu-green-deep);
+}
+
+.section-heading::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 1rem;
+  background: var(--dlsu-gold);
+  border-radius: 2px;
+}
+
+.section-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-light) 0%, transparent 100%);
+}
+
+/* ==========================================================================
+   Form Controls & Input Panel
+   ========================================================================== */
+.input-panel {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 1.35rem 1.4rem 1.25rem;
 }
 
 .form-row {
   display: flex;
-  gap: 1rem;
+  gap: 1.1rem;
   flex-wrap: wrap;
 }
 
@@ -72,67 +346,467 @@ header p {
 label {
   display: block;
   font-weight: 600;
-  margin-bottom: 0.35rem;
-  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: var(--text-secondary);
 }
 
-input, select {
+input,
+select {
   width: 100%;
-  padding: 0.6rem;
-  border: 1px solid #94a3b8;
-  border-radius: 1px;
-  font-size: 1rem;
+  padding: 0.68rem 0.85rem;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  background: var(--surface);
+  color: var(--text-primary);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+input::placeholder {
+  color: #94a3b8;
+}
+
+input:hover,
+select:hover {
+  border-color: var(--dlsu-green);
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--dlsu-green);
+  box-shadow: var(--shadow-focus);
+}
+
+/* ==========================================================================
+   Buttons & Interactive Presets
+   ========================================================================== */
+.btn-row {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 0.25rem;
 }
 
 button {
-  padding: 0.65rem 1.25rem;
-  background: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.68rem 1.4rem;
+  background: linear-gradient(180deg, var(--dlsu-green) 0%, var(--dlsu-green-deep) 100%);
   color: #ffffff;
-  border: none;
-  border-radius: 1px;
+  border: 1px solid var(--dlsu-green-deep);
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
   font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 102, 51, 0.18);
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease, color 0.16s ease;
 }
 
 button:hover {
-  background: #1e293b;
+  background: linear-gradient(180deg, var(--dlsu-green-hover) 0%, var(--dlsu-green-dark) 100%);
+  box-shadow: 0 4px 10px rgba(0, 89, 45, 0.24);
+  transform: translateY(-1px);
 }
 
-.error-text {
-  color: #b91c1c;
+button:active {
+  transform: translateY(0);
+}
+
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+button.btn-secondary {
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-input);
+  box-shadow: none;
+}
+
+button.btn-secondary:hover {
+  background: var(--dlsu-sage);
+  color: var(--dlsu-green-deep);
+  border-color: var(--dlsu-sage-border);
+  box-shadow: none;
+}
+
+button.btn-copy {
+  padding: 0.3rem 0.72rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  min-height: 1.25rem;
-  margin-top: 0.75rem;
+  background: var(--surface);
+  color: var(--dlsu-green-deep);
+  border: 1px solid var(--dlsu-sage-border);
+  border-radius: var(--radius-control);
+  margin-left: 0.5rem;
+  flex-shrink: 0;
+  box-shadow: none;
+}
+
+button.btn-copy:hover {
+  background: var(--dlsu-green);
+  color: #ffffff;
+  border-color: var(--dlsu-green);
+  box-shadow: 0 2px 6px rgba(0, 102, 51, 0.18);
+}
+
+.presets {
+  margin-top: 1.1rem;
+  padding-top: 0.95rem;
+  border-top: 1px dashed var(--border-light);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.presets-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  margin-right: 0.25rem;
+}
+
+.preset-chip {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  background: var(--surface);
+  color: var(--dlsu-green-deep);
+  border: 1px solid var(--dlsu-sage-border);
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+}
+
+.preset-chip:hover {
+  background: var(--dlsu-sage);
+  color: var(--dlsu-green-dark);
+  border-color: var(--dlsu-green);
+  box-shadow: 0 2px 6px rgba(0, 102, 51, 0.08);
+}
+
+/* ==========================================================================
+   Alerts, Status Flags & Summary Banner
+   ========================================================================== */
+.error-text {
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+}
+
+.error-text:not(:empty) {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius-control);
+  padding: 0.7rem 0.95rem;
+}
+
+.flags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.flags-row:empty {
+  display: none;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.72rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.77rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.badge-info {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+
+.badge-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn-border);
+}
+
+.badge-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.summary-note {
+  margin-top: 0.95rem;
+  padding: 0.78rem 1rem;
+  background: var(--dlsu-sage);
+  border: 1px solid var(--dlsu-sage-border);
+  border-left: 3.5px solid var(--dlsu-green);
+  border-radius: var(--radius-control);
+  font-size: 0.85rem;
+  color: var(--dlsu-green-dark);
+  font-family: var(--font-mono);
+  line-height: 1.5;
+}
+
+.summary-note:empty {
+  display: none;
+}
+
+/* ==========================================================================
+   Data Tables
+   ========================================================================== */
+.table-wrap {
+  margin-top: 0.95rem;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 1rem;
+  margin: 0;
 }
 
-th, td {
-  border: 1px solid #cbd5e1;
-  padding: 0.65rem;
+th,
+td {
+  border-bottom: 1px solid var(--border-light);
+  padding: 0.82rem 1rem;
   text-align: left;
+  vertical-align: middle;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr {
+  transition: background-color 0.14s ease;
+}
+
+tbody tr:hover {
+  background: #f6fbf8;
 }
 
 th {
-  background: #f1f5f9;
+  background: var(--dlsu-sage);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dlsu-green-deep);
+  border-bottom: 1.5px solid var(--dlsu-sage-border);
+}
+
+td:first-child {
+  font-weight: 600;
+  color: var(--text-primary);
+  width: 30%;
+  background: rgba(248, 250, 249, 0.55);
+  border-right: 1px solid var(--border-light);
+}
+
+tbody tr:hover td:first-child {
+  background: rgba(230, 242, 236, 0.45);
+}
+
+.empty-cell {
+  font-weight: 400 !important;
+  color: var(--text-muted) !important;
+  background: var(--surface) !important;
+  border-right: none !important;
+  text-align: center;
+  padding: 1.15rem !important;
+}
+
+.method-sub {
+  display: block;
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.12rem;
+}
+
+.cell-with-copy {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
 }
 
 .mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  word-break: break-all;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  word-break: break-word;
+  line-height: 1.65;
 }
 
+/* ==========================================================================
+   IEEE 754 Decimal64 Color-Coded Bit Groups (Harmonized with DLSU Theme)
+   ========================================================================== */
+.bit-sign {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 0.1rem 0.34rem;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.bit-comb {
+  color: var(--dlsu-green-deep);
+  background: var(--dlsu-sage);
+  border: 1px solid var(--dlsu-sage-border);
+  padding: 0.1rem 0.34rem;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.bit-exp {
+  color: #8a5a08;
+  background: var(--dlsu-gold-soft);
+  border: 1px solid #ead8a8;
+  padding: 0.1rem 0.34rem;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.bit-dpd {
+  color: #1e293b;
+  background: #f1f5f3;
+  border: 1px solid #dce6e1;
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+}
+
+.bit-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+  align-items: center;
+}
+
+.bit-legend-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-right: 0.2rem;
+}
+
+/* ==========================================================================
+   GRS Step-by-Step Solution Console
+   ========================================================================== */
 .steps-box {
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 1px;
-  padding: 1rem;
+  background: var(--console-bg);
+  color: var(--console-text);
+  border: 1px solid var(--console-border);
+  border-left: 4px solid var(--dlsu-gold);
+  border-radius: 10px;
+  padding: 1.2rem 1.35rem;
   white-space: pre-wrap;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.92rem;
-  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.62;
+  margin-top: 0.45rem;
+  max-height: 480px;
+  overflow-y: auto;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.steps-box::-webkit-scrollbar {
+  width: 8px;
+}
+
+.steps-box::-webkit-scrollbar-track {
+  background: #08150f;
+  border-radius: 8px;
+}
+
+.steps-box::-webkit-scrollbar-thumb {
+  background: #1f4d36;
+  border-radius: 8px;
+}
+
+.steps-box::-webkit-scrollbar-thumb:hover {
+  background: var(--dlsu-green);
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+footer {
+  text-align: center;
+  margin-top: 2rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  letter-spacing: 0.015em;
+}
+
+footer strong {
+  color: var(--dlsu-green-deep);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+@media (max-width: 720px) {
+  .page-shell {
+    padding: 1.25rem 0.9rem 2.25rem;
+  }
+
+  .hero-header {
+    padding: 1.5rem 1.2rem;
+  }
+
+  .hero-header h1 {
+    font-size: 1.45rem;
+  }
+
+  .topnav {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 1.35rem 1.15rem;
+  }
+
+  .input-panel {
+    padding: 1rem;
+  }
+
+  td:first-child {
+    width: auto;
+  }
 }
