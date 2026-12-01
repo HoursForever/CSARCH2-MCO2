@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
 function convertToDecimal64(decimalValue) {
     const decimalNumber = normalizeDecimal(decimalValue);
     const decimal64 = {
-        type: "Normal",
+        type: "-",
         sign: "0",
         combination: "00000",
         exponent: "00000000",
