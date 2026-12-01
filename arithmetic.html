@@ -9,17 +9,21 @@
 <body>
     <header>
         <h1>IEEE 754 Decimal-64 Floating-Point Machine</h1>
-        <p>CSARCH Group 5</p>
+        <p>Machine 5 &bull; CSARCH Group 5 &bull; Decimal Double-Precision Operations</p>
     </header>
 
-    <nav class="topnav">
-        <a class="nav-link" href="index.html">IEEE 754</a>
-        <a class="nav-link" href="rounding.html">Rounding</a>
-        <a class="nav-link active" href="arithmetic.html">GRS Arithmetic</a>
+    <nav class="topnav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">1. IEEE 754 Decimal64</a>
+        <a class="nav-link" href="rounding.html">2. Rounding Methods</a>
+        <a class="nav-link active" href="arithmetic.html">3. GRS Arithmetic</a>
     </nav>
 
-    <div class="card">
+    <main class="card">
         <h2>GRS Arithmetic (Subtraction &amp; Division)</h2>
+        <p class="subtitle">
+            Performs IEEE 754 Decimal64 subtraction and division using the Guard (G), Round (R), and Sticky (S) digit method with full step-by-step solutions and special-case handling.
+        </p>
+
         <div class="form-row">
             <div class="form-group">
                 <label for="arith-format">Operand Format:</label>
@@ -31,26 +35,44 @@
             <div class="form-group">
                 <label for="arith-op">Operation:</label>
                 <select id="arith-op">
-                    <option value="sub">Subtraction</option>
-                    <option value="div">Division</option>
+                    <option value="sub">Subtraction (A &minus; B)</option>
+                    <option value="div">Division (A &divide; B)</option>
                 </select>
             </div>
         </div>
+
         <div class="form-row">
             <div class="form-group">
-                <label for="arith-op1">Operand 1:</label>
-                <input type="text" id="arith-op1" placeholder="Operand 1" />
+                <label for="arith-op1">Operand 1 (A):</label>
+                <input type="text" id="arith-op1" placeholder="e.g., 12.5 or -1.25e3" autocomplete="off" />
             </div>
             <div class="form-group">
-                <label for="arith-op2">Operand 2:</label>
-                <input type="text" id="arith-op2" placeholder="Operand 2" />
+                <label for="arith-op2">Operand 2 (B):</label>
+                <input type="text" id="arith-op2" placeholder="e.g., 3.75 or 0.1" autocomplete="off" />
             </div>
         </div>
-        <button type="button" id="arith-btn">Solve Step-by-Step</button>
+
+        <div class="btn-row">
+            <button type="button" id="arith-btn">Solve Step-by-Step</button>
+            <button type="button" id="arith-clear-btn" class="btn-secondary">Clear</button>
+        </div>
+
+        <div class="presets">
+            <span class="presets-label">Examples:</span>
+            <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="12.5" data-arith-op2="0.00375">Dec Sub (12.5 &minus; 0.00375)</button>
+            <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="1" data-arith-op2="5e-17">GRS Tie Sub (1 &minus; 5e-17)</button>
+            <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="1" data-arith-op2="3">Dec Div (1 &divide; 3)</button>
+            <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="hex" data-arith-op="sub" data-arith-op1="22340000000000A5" data-arith-op2="22300000000001F5">Hex Sub (12.5 &minus; 3.75)</button>
+            <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="hex" data-arith-op="div" data-arith-op1="2238000000000010" data-arith-op2="2238000000000003">Hex Div (10 &divide; 3)</button>
+            <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="Infinity" data-arith-op2="Infinity">&infin; &minus; &infin; (qNaN)</button>
+            <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="10" data-arith-op2="0">10 &divide; 0 (+&infin;)</button>
+            <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="0" data-arith-op2="0">0 &divide; 0 (qNaN)</button>
+        </div>
 
         <p id="arith-error" class="error-text" role="alert"></p>
+        <div id="arith-flags" class="flags-row"></div>
 
-        <h3>Step-by-Step Solution</h3>
+        <h3>Step-by-Step Solution (GRS Method)</h3>
         <div id="arith-steps" class="steps-box">-</div>
 
         <h3>Final Result</h3>
@@ -71,17 +93,38 @@
                     <td id="arith-dec" class="mono">-</td>
                 </tr>
                 <tr>
-                    <td>Binary (Spaced)</td>
-                    <td id="arith-bin" class="mono">-</td>
+                    <td>Binary (Proper Spacing)</td>
+                    <td>
+                        <div class="cell-with-copy">
+                            <span id="arith-bin" class="mono">-</span>
+                            <button type="button" class="btn-copy" data-copy-target="arith-bin">Copy</button>
+                        </div>
+                    </td>
                 </tr>
                 <tr>
                     <td>Hexadecimal</td>
-                    <td id="arith-hex" class="mono">-</td>
+                    <td>
+                        <div class="cell-with-copy">
+                            <span id="arith-hex" class="mono">-</span>
+                            <button type="button" class="btn-copy" data-copy-target="arith-hex">Copy</button>
+                        </div>
+                    </td>
                 </tr>
             </tbody>
         </table>
-    </div>
 
-    <script type="module" src="js/arithmetic.js"></script>
+        <div class="bit-legend">
+            <span>Bit Layout (64 bits):</span>
+            <span class="bit-sign">Sign (1)</span>
+            <span class="bit-comb">Combination (5)</span>
+            <span class="bit-exp">Exp Cont. (8)</span>
+            <span class="bit-dpd">5 &times; DPD Declets (50)</span>
+        </div>
+    </main>
+
+    <footer>IEEE 754-2008 Decimal64 (DPD) GRS Arithmetic &bull; 16-Digit Significand + Guard, Round, Sticky</footer>
+
+    <script src="js/decimal64.js"></script>
+    <script src="js/arithmetic.js"></script>
 </body>
 </html>

@@ -3,35 +3,58 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CSARCH Group 5 - Decimal64</title>
+    <title>CSARCH Group 5 - IEEE 754 Decimal64 Converter</title>
     <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
     <header>
         <h1>IEEE 754 Decimal-64 Floating-Point Machine</h1>
-        <p>CSARCH Group 5</p>
+        <p>Machine 5 &bull; CSARCH Group 5 &bull; Decimal Double-Precision Operations</p>
     </header>
 
-    <nav class="topnav">
-        <a class="nav-link active" href="index.html">IEEE 754</a>
-        <a class="nav-link" href="rounding.html">Rounding</a>
-        <a class="nav-link" href="arithmetic.html">GRS Arithmetic</a>
+    <nav class="topnav" aria-label="Main Navigation">
+        <a class="nav-link active" href="index.html">1. IEEE 754 Decimal64</a>
+        <a class="nav-link" href="rounding.html">2. Rounding Methods</a>
+        <a class="nav-link" href="arithmetic.html">3. GRS Arithmetic</a>
     </nav>
 
-    <div class="card">
-        <h2>Decimal to IEEE 754 Decimal64 (Densely Packed Decimal)</h2>
+    <main class="card">
+        <h2>Convert Decimal to IEEE 754 Decimal64 (DPD)</h2>
+        <p class="subtitle">
+            Encodes any decimal number or special case (<code>-0</code>, <code>Infinity</code>, <code>-Infinity</code>, <code>NaN</code>, <code>sNaN</code>, subnormals, overflow/underflow) into 64-bit Densely Packed Decimal format.
+        </p>
+
         <div class="form-group">
             <label for="ieee-input">Decimal Number:</label>
-            <input type="text" id="ieee-input" placeholder="e.g., -123.45 or 0.1"/>
+            <input type="text" id="ieee-input" placeholder="e.g., -123.45, 0.1, 1.5e-390, Infinity, NaN, sNaN" autocomplete="off" />
         </div>
-        <button type="button" id="ieee-convert-btn">Convert</button>
+
+        <div class="btn-row">
+            <button type="button" id="ieee-convert-btn">Convert</button>
+            <button type="button" id="ieee-clear-btn" class="btn-secondary">Clear</button>
+        </div>
+
+        <div class="presets">
+            <span class="presets-label">Examples:</span>
+            <button type="button" class="preset-chip" data-ieee-preset="-123.45">-123.45</button>
+            <button type="button" class="preset-chip" data-ieee-preset="0.1">0.1</button>
+            <button type="button" class="preset-chip" data-ieee-preset="-0">-0</button>
+            <button type="button" class="preset-chip" data-ieee-preset="1e-390">Subnormal (1e-390)</button>
+            <button type="button" class="preset-chip" data-ieee-preset="1e385">Overflow (1e385)</button>
+            <button type="button" class="preset-chip" data-ieee-preset="1e-400">Underflow (1e-400)</button>
+            <button type="button" class="preset-chip" data-ieee-preset="Infinity">Infinity</button>
+            <button type="button" class="preset-chip" data-ieee-preset="-Infinity">-Infinity</button>
+            <button type="button" class="preset-chip" data-ieee-preset="NaN">qNaN</button>
+            <button type="button" class="preset-chip" data-ieee-preset="sNaN">sNaN</button>
+        </div>
 
         <p id="ieee-error" class="error-text" role="alert"></p>
+        <div id="ieee-flags" class="flags-row"></div>
 
         <table>
             <thead>
                 <tr>
-                    <th>Field</th>
+                    <th>Output Field</th>
                     <th>Value</th>
                 </tr>
             </thead>
@@ -41,16 +64,57 @@
                     <td id="ieee-class">-</td>
                 </tr>
                 <tr>
-                    <td>Binary (Spaced)</td>
-                    <td id="ieee-bin" class="mono">-</td>
+                    <td>Encoded Decimal Value</td>
+                    <td id="ieee-dec-val" class="mono">-</td>
+                </tr>
+                <tr>
+                    <td>Binary (Proper Spacing)</td>
+                    <td>
+                        <div class="cell-with-copy">
+                            <span id="ieee-bin" class="mono">-</span>
+                            <button type="button" class="btn-copy" data-copy-target="ieee-bin">Copy</button>
+                        </div>
+                    </td>
                 </tr>
                 <tr>
                     <td>Hexadecimal</td>
-                    <td id="ieee-hex" class="mono">-</td>
+                    <td>
+                        <div class="cell-with-copy">
+                            <span id="ieee-hex" class="mono">-</span>
+                            <button type="button" class="btn-copy" data-copy-target="ieee-hex">Copy</button>
+                        </div>
+                    </td>
                 </tr>
             </tbody>
         </table>
-    </div>
+
+        <div class="bit-legend">
+            <span>Bit Layout (64 bits):</span>
+            <span class="bit-sign">Sign (1)</span>
+            <span class="bit-comb">Combination (5)</span>
+            <span class="bit-exp">Exp Cont. (8)</span>
+            <span class="bit-dpd">5 &times; DPD Declets (50)</span>
+        </div>
+
+        <h3>IEEE 754 Decimal64 Field Breakdown</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody id="ieee-breakdown">
+                <tr>
+                    <td colspan="2" class="mono" style="font-weight:400; color:#64748b;">Enter a decimal number and click Convert to inspect the bit fields.</td>
+                </tr>
+            </tbody>
+        </table>
+    </main>
+
+    <footer>IEEE 754-2008 Decimal64 (DPD) &bull; Precision: 16 decimal digits &bull; Bias: 398 &bull; Quantum: [-398, 369]</footer>
+
+    <script src="js/decimal64.js"></script>
+    <script src="js/ieee.js"></script>
 </body>
-<script type="module" src="js/ieee.js"></script>
 </html>

@@ -9,66 +9,109 @@
 <body>
     <header>
         <h1>IEEE 754 Decimal-64 Floating-Point Machine</h1>
-        <p>CSARCH Group 5</p>
+        <p>Machine 5 &bull; CSARCH Group 5 &bull; Decimal Double-Precision Operations</p>
     </header>
 
-    <nav class="topnav">
-        <a class="nav-link" href="index.html">IEEE 754</a>
-        <a class="nav-link active" href="rounding.html">Rounding</a>
-        <a class="nav-link" href="arithmetic.html">GRS Arithmetic</a>
+    <nav class="topnav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">1. IEEE 754 Decimal64</a>
+        <a class="nav-link active" href="rounding.html">2. Rounding Methods</a>
+        <a class="nav-link" href="arithmetic.html">3. GRS Arithmetic</a>
     </nav>
 
-    <div class="card">
-        <h2>Rounding Methods</h2>
+    <main class="card">
+        <h2>Demonstrate Rounding Methods</h2>
+        <p class="subtitle">
+            Rounds a decimal or binary number to a target number of digits using all four IEEE 754 rounding modes with exact arbitrary-precision arithmetic.
+        </p>
+
         <div class="form-row">
             <div class="form-group">
-                <label for="round-base">Format:</label>
+                <label for="round-base">Number Format:</label>
                 <select id="round-base">
-                    <option value="decimal">Decimal</option>
-                    <option value="binary">Binary</option>
+                    <option value="decimal">Decimal (Base 10)</option>
+                    <option value="binary">Binary (Base 2)</option>
                 </select>
             </div>
             <div class="form-group">
-                <label for="round-num">Number:</label>
-                <input type="text" id="round-num" placeholder="e.g., 12.345 or 101.1101" />
-            </div>
-            <div class="form-group">
-                <label for="round-digits"># of Digits to Round By:</label>
-                <input type="number" id="round-digits" min="0" value="2" />
+                <label for="round-mode">Target Digit Basis:</label>
+                <select id="round-mode">
+                    <option value="significant">Significant Digits</option>
+                    <option value="fractional">Fractional Digits (After Radix Point)</option>
+                </select>
             </div>
         </div>
-        <button type="button" id="round-btn">Calculate Rounding</button>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="round-num">Number:</label>
+                <input type="text" id="round-num" placeholder="e.g., 12.345 or -0.00456" autocomplete="off" />
+            </div>
+            <div class="form-group">
+                <label for="round-digits">Target Number of Digits:</label>
+                <input type="number" id="round-digits" min="1" max="200" value="3" />
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button type="button" id="round-btn">Calculate Rounding</button>
+            <button type="button" id="round-clear-btn" class="btn-secondary">Clear</button>
+        </div>
+
+        <div class="presets">
+            <span class="presets-label">Examples:</span>
+            <button type="button" class="preset-chip" data-round-preset="12.35" data-round-base="decimal" data-round-mode="significant" data-round-digits="3">Dec Tie Odd (12.35 &rarr; 3)</button>
+            <button type="button" class="preset-chip" data-round-preset="12.45" data-round-base="decimal" data-round-mode="significant" data-round-digits="3">Dec Tie Even (12.45 &rarr; 3)</button>
+            <button type="button" class="preset-chip" data-round-preset="-12.345" data-round-base="decimal" data-round-mode="significant" data-round-digits="3">Neg Dec (-12.345 &rarr; 3)</button>
+            <button type="button" class="preset-chip" data-round-preset="101.11" data-round-base="binary" data-round-mode="significant" data-round-digits="4">Bin Tie Odd (101.11 &rarr; 4)</button>
+            <button type="button" class="preset-chip" data-round-preset="101.01" data-round-base="binary" data-round-mode="significant" data-round-digits="4">Bin Tie Even (101.01 &rarr; 4)</button>
+            <button type="button" class="preset-chip" data-round-preset="-101.1101" data-round-base="binary" data-round-mode="fractional" data-round-digits="2">Neg Bin Frac (-101.1101 &rarr; 2)</button>
+        </div>
 
         <p id="round-error" class="error-text" role="alert"></p>
+        <div id="round-details" class="summary-note"></div>
 
         <table>
             <thead>
                 <tr>
-                    <th>Method</th>
+                    <th>Rounding Method</th>
                     <th>Result</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td>Chopping</td>
+                    <td>
+                        Chopping
+                        <span class="method-sub">Truncation / Round toward zero</span>
+                    </td>
                     <td id="res-chop" class="mono">-</td>
                 </tr>
                 <tr>
-                    <td>Round-Up</td>
+                    <td>
+                        Round-Up
+                        <span class="method-sub">Ceiling / Round toward +&infin;</span>
+                    </td>
                     <td id="res-up" class="mono">-</td>
                 </tr>
                 <tr>
-                    <td>Round-Down</td>
+                    <td>
+                        Round-Down
+                        <span class="method-sub">Floor / Round toward &minus;&infin;</span>
+                    </td>
                     <td id="res-down" class="mono">-</td>
                 </tr>
                 <tr>
-                    <td>Round-to-Nearest Ties-to-Even</td>
+                    <td>
+                        Round-to-Nearest Ties-to-Even
+                        <span class="method-sub">RTTE / IEEE 754 default</span>
+                    </td>
                     <td id="res-rtte" class="mono">-</td>
                 </tr>
             </tbody>
         </table>
-    </div>
+    </main>
 
-    <script type="module" src="js/rounding.js"></script>
+    <footer>Supports positive &amp; negative numbers, scientific notation, and exact tie-to-even handling in Base 10 and Base 2.</footer>
+
+    <script src="js/rounding.js"></script>
 </body>
 </html>
