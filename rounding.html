@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSARCH Group 5 - Rounding Methods</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header>
+        <h1>IEEE 754 Decimal-64 Floating-Point Machine</h1>
+        <p>CSARCH Group 5</p>
+    </header>
+
+    <nav class="topnav">
+        <a class="nav-link" href="index.html">IEEE 754</a>
+        <a class="nav-link active" href="rounding.html">Rounding</a>
+        <a class="nav-link" href="arithmetic.html">GRS Arithmetic</a>
+    </nav>
+
+    <div class="card">
+        <h2>Rounding Methods</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="round-base">Format:</label>
+                <select id="round-base">
+                    <option value="decimal">Decimal</option>
+                    <option value="binary">Binary</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="round-num">Number:</label>
+                <input type="text" id="round-num" placeholder="e.g., 12.345 or 101.1101" />
+            </div>
+            <div class="form-group">
+                <label for="round-digits"># of Digits to Round By:</label>
+                <input type="number" id="round-digits" min="0" value="2" />
+            </div>
+        </div>
+        <button type="button" id="round-btn">Calculate Rounding</button>
+
+        <p id="round-error" class="error-text" role="alert"></p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Method</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Chopping</td>
+                    <td id="res-chop" class="mono">-</td>
+                </tr>
+                <tr>
+                    <td>Round-Up</td>
+                    <td id="res-up" class="mono">-</td>
+                </tr>
+                <tr>
+                    <td>Round-Down</td>
+                    <td id="res-down" class="mono">-</td>
+                </tr>
+                <tr>
+                    <td>Round-to-Nearest Ties-to-Even</td>
+                    <td id="res-rtte" class="mono">-</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script type="module" src="js/rounding.js"></script>
+</body>
+</html>

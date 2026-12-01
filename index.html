@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSARCH Group 5 - Decimal64</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header>
+        <h1>IEEE 754 Decimal-64 Floating-Point Machine</h1>
+        <p>CSARCH Group 5</p>
+    </header>
+
+    <nav class="topnav">
+        <a class="nav-link active" href="index.html">IEEE 754</a>
+        <a class="nav-link" href="rounding.html">Rounding</a>
+        <a class="nav-link" href="arithmetic.html">GRS Arithmetic</a>
+    </nav>
+
+    <div class="card">
+        <h2>Decimal to IEEE 754 Decimal64 (Densely Packed Decimal)</h2>
+        <div class="form-group">
+            <label for="ieee-input">Decimal Number:</label>
+            <input type="text" id="ieee-input" placeholder="e.g., -123.45 or 0.1"/>
+        </div>
+        <button type="button" id="ieee-convert-btn">Convert</button>
+
+        <p id="ieee-error" class="error-text" role="alert"></p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Classification</td>
+                    <td id="ieee-class">-</td>
+                </tr>
+                <tr>
+                    <td>Binary (Spaced)</td>
+                    <td id="ieee-bin" class="mono">-</td>
+                </tr>
+                <tr>
+                    <td>Hexadecimal</td>
+                    <td id="ieee-hex" class="mono">-</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+<script type="module" src="js/ieee.js"></script>
+</html>

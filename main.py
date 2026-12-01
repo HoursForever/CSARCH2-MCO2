@@ -1,7 +1,7 @@
 import tkinter as tk
 from rounding import RoundingWindow
 from IEEE import IEEEWindow
-from arithmetic import arithmeticwindow
+from arithmetic import ArithmeticWindow
 
 
 class MainWindow:
