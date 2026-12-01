@@ -1,4 +1,5 @@
 import Decimal from 'https://esm.sh/decimal.js@10';
+import BigNumber from 'https://cdn.jsdelivr.net/npm/bignumber.js@9/+esm';
 Decimal.set({rounding: Decimal.ROUND_HALF_EVEN});
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -39,7 +40,7 @@ function roundAll(initialValue, base, digits) {
             even: 0
         }
 
-        if(Number.isNaN(sigDigits)) {
+        if(digits === "") {
             throw new Error("Digit Count is invalid!");
         }
         else if(!Number.isInteger(sigDigits)) {
@@ -56,13 +57,80 @@ function roundAll(initialValue, base, digits) {
                 roundedValues.floor = decimalValue.toPrecision(sigDigits, Decimal.ROUND_FLOOR);
                 roundedValues.even = decimalValue.toPrecision(sigDigits, Decimal.ROUND_HALF_EVEN);
             }
+            else if(format == 2) {
+                if(!validateBinaryString(initialValue)) {
+                    throw new Error("Binary Number is Invalid!");
+                }
+                else {
+                    const binaryNumber = getBinaryInfo(initialValue);
+                    
+                }
+            }
 
             return roundedValues;
         }
         
     }
     catch (error) {
-        return null;
+        throw error;
+    }
+
+}
+
+function validateBinaryString(str) {
+    var signCheck = false;
+    var decimalCheck = false;
+
+    for(var i = 0; i < str.length; i++) {
+        switch(str[i]) {
+            case "0": break;
+            case "1": break;
+            case "-": 
+            case "+": if(signCheck) {
+                return false;
+            }
+            else {
+                signCheck = true;
+            }
+            break;
+            case ".": if(decimalCheck) {
+                return false;
+            }
+            else {
+                decimalCheck = true;
+            }
+            break;
+            default: return false;
+        }
+    }
+    return true;
+}
+
+function getBinaryInfo(str) {
+    const binaryInfo = {
+        sign: "",
+        whole: "",
+        fractional: "",
+        editedString: "",
+        offset: 0
+    };
+
+    [binaryInfo.whole, binaryInfo.fractional = ""] = str.split(".");
+    binaryInfo.sign = binaryInfo.whole[0] === "-" ? "-" : "+";
+                    
+    if(binaryInfo.whole[0] === "-" || binaryInfo.whole[0] === "+") {
+        binaryInfo.whole = binaryInfo.whole.slice(1);
+    }
+    
+    binaryInfo.editedString = binaryInfo.whole + binaryInfo.fractional;
+
+    for(var i = 0; i < binaryInfo.editedString.length; i++) {
+        if(binaryInfo.editedString[i] === "0") {
+            binaryInfo.offset = binaryInfo.offset + 1;
+        }
+        else {
+            break;
+        }
     }
 
 }
