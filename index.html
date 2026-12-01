@@ -1,57 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSARCH Group 5 — Decimal64</title>
-  <link rel="stylesheet" href="styles.css" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSARCH Group 5 — Decimal64</title>
+    <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header>
-    <h1>IEEE 754 Decimal-64 Floating-Point Machine</h1>
-    <p>CSARCH Group 5</p>
-  </header>
+    <header>
+        <h1>IEEE 754 Decimal-64 Floating-Point Machine</h1>
+        <p>CSARCH Group 5</p>
+    </header>
 
-  <nav class="topnav">
-    <a class="nav-link active" href="index.html">IEEE 754</a>
-    <a class="nav-link" href="rounding.html">Rounding</a>
-    <a class="nav-link" href="arithmetic.html">GRS Arithmetic</a>
-  </nav>
+    <nav class="topnav">
+        <a class="nav-link active" href="index.html">IEEE 754</a>
+        <a class="nav-link" href="rounding.html">Rounding</a>
+        <a class="nav-link" href="arithmetic.html">GRS Arithmetic</a>
+    </nav>
 
-  <main class="card">
-    <h2>Decimal to IEEE 754 Decimal64 (Densely Packed Decimal)</h2>
-    <div class="form-group">
-      <label for="ieee-input">Decimal Number (or NaN, sNaN, Infinity, -Infinity):</label>
-      <input type="text" id="ieee-input" placeholder="e.g., -123.45 or 0.1 or Infinity" />
+    <div class="card">
+        <h2>Decimal to IEEE 754 Decimal64 (Densely Packed Decimal)</h2>
+        <div class="form-group">
+            <label for="ieee-input">Decimal Number (or NaN, sNaN, Infinity, -Infinity):</label>
+            <input type="text" id="ieee-input" placeholder="e.g., -123.45 or 0.1 or Infinity" />
+        </div>
+        <button type="button" id="ieee-convert-btn">Convert</button>
+
+        <p id="ieee-error" class="error-text" role="alert"></p>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Field</th>
+                <th>Value</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>Classification</td>
+                <td id="ieee-class">—</td>
+            </tr>
+            <tr>
+                <td>Binary (Spaced)</td>
+                <td id="ieee-bin" class="mono">—</td>
+            </tr>
+            <tr>
+                <td>Hexadecimal</td>
+                <td id="ieee-hex" class="mono">—</td>
+            </tr>
+            </tbody>
+        </table>
     </div>
-    <button type="button" id="ieee-convert-btn">Convert</button>
 
-    <p id="ieee-error" class="error-text" role="alert"></p>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Field</th>
-          <th>Value</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Classification</td>
-          <td id="ieee-class">—</td>
-        </tr>
-        <tr>
-          <td>Binary (Spaced)</td>
-          <td id="ieee-bin" class="mono">—</td>
-        </tr>
-        <tr>
-          <td>Hexadecimal</td>
-          <td id="ieee-hex" class="mono">—</td>
-        </tr>
-      </tbody>
-    </table>
-  </main>
-
-  <script type="module" src="js/ieee-page.js"></script>
+    <script type="module" src="js/ieee-page.js"></script>
 </body>
 </html>

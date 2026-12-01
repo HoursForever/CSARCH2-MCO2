@@ -41,7 +41,7 @@ header p {
   background: #e2e8f0;
   color: #0f172a;
   font-weight: 600;
-  border-radius: 6px;
+  border-radius: 1px;
 }
 
 .nav-link.active {
@@ -54,7 +54,7 @@ header p {
   background: #ffffff;
   padding: 1.5rem;
   border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border-radius: 1px;
 }
 
 .form-row {
@@ -80,7 +80,7 @@ input, select {
   width: 100%;
   padding: 0.6rem;
   border: 1px solid #94a3b8;
-  border-radius: 6px;
+  border-radius: 1px;
   font-size: 1rem;
 }
 
@@ -89,7 +89,7 @@ button {
   background: #0f172a;
   color: #ffffff;
   border: none;
-  border-radius: 6px;
+  border-radius: 1px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -129,7 +129,7 @@ th {
 .steps-box {
   background: #f8fafc;
   border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  border-radius: 1px;
   padding: 1rem;
   white-space: pre-wrap;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
