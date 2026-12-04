@@ -191,5 +191,5 @@ No build step, bundler, or external packages are required:
    ```
    Then visit `http://localhost:8000`.
 
-   Test cases screenhots google drive like: https://drive.google.com/drive/folders/1wcv2-O7xjpGz_1UBb6hHrSnKZizjP2pV?usp=sharing
+   Test cases screenhots google drive link: https://drive.google.com/drive/folders/1wcv2-O7xjpGz_1UBb6hHrSnKZizjP2pV?usp=sharing
    Youtube demo link: https://www.youtube.com/watch?v=v4D8RvwvRd4
