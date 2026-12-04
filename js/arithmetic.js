@@ -1,8 +1,28 @@
 /**
- * IEEE 754 Decimal64 GRS (Guard, Round, Sticky) Arithmetic Engine & UI Controller
- * Operations: Subtraction (A - B) and Division (A ÷ B)
- * Inputs: Decimal or IEEE 754 Decimal64 Hexadecimal
- * Outputs: Step-by-step GRS solution + Final Result (Decimal, Spaced Binary, Hexadecimal)
+ * ============================================================================
+ * IEEE 754 Decimal64 GRS (Guard, Round, Sticky) Arithmetic Engine & UI
+ * ============================================================================
+ * CSARCH2 — Machine 5: Decimal 64-bit Floating-Point Machine (Group 5)
+ * Specification 3: Perform Arithmetic Operations (Subtraction & Division)
+ *                  Using the GRS Method
+ *
+ * Inputs:
+ *   - Operands A and B in either Decimal or IEEE 754 Decimal64 Hexadecimal format.
+ *   - Operation type: Subtraction (A - B) or Division (A ÷ B).
+ *
+ * Outputs:
+ *   - Detailed step-by-step GRS walkthrough (including all IEEE 754 special cases).
+ *   - Final IEEE 754 Decimal64 result in Decimal, properly spaced Binary, and Hexadecimal.
+ *
+ * Why 3 Extra Digits (G, R, S) Guarantee Exact IEEE 754 Rounding:
+ *   - Subtraction: During exponent alignment, digits shifted into positions 16 and 17
+ *     populate Guard (G) and Round (R), while any non-zero digit at position >= 18 sets
+ *     Sticky (S = 1). If opposite-sign subtraction cancels 1 leading digit, G shifts
+ *     into the 16th mantissa slot, R becomes the new G, and S preserves exact borrow/tie
+ *     information for Round-to-Nearest Ties-to-Even (RTTE).
+ *   - Division: Exact BigInt long division computes 18 quotient digits (16 significand
+ *     digits + G + R) and inspects the exact remainder to set S = (rem != 0 ? 1 : 0).
+ * ============================================================================
  */
 (function (root, factory) {
     const D64 =
@@ -18,6 +38,7 @@
         root.GRSArithmetic = api;
     }
 
+    // Attach browser UI listeners only when executing inside a DOM environment
     if (typeof document !== "undefined") {
         document.addEventListener("DOMContentLoaded", () => {
             const formatEl = document.getElementById("arith-format");
@@ -37,21 +58,32 @@
 
             if (!btnEl) return;
 
+            /**
+             * Update operand input placeholder hints when switching between Decimal and Hex formats.
+             */
             function syncPlaceholders() {
                 const isHex = formatEl.value === "hex";
-                op1El.placeholder = isHex ? "e.g., 2234000000000099 (16 hex digits)" : "e.g., 12.5 or -1.25e3";
-                op2El.placeholder = isHex ? "e.g., 2234000000000025 (16 hex digits)" : "e.g., 3.75 or 0.1";
+                op1El.placeholder = isHex ? "e.g., 22340000000000A5 (16 hex digits)" : "e.g., 12.5 or -1.25e3";
+                op2El.placeholder = isHex ? "e.g., 22300000000001F5 (16 hex digits)" : "e.g., 3.75 or 0.1";
             }
 
+            /**
+             * Clear step-by-step console, final result table, and exception badges.
+             */
             function resetOutputs() {
                 stepsEl.textContent = "-";
                 classEl.textContent = "-";
                 decEl.textContent = "-";
                 binEl.textContent = "-";
+                delete binEl.dataset.raw;
                 hexEl.textContent = "-";
+                delete hexEl.dataset.raw;
                 if (flagsEl) flagsEl.innerHTML = "";
             }
 
+            /**
+             * Render color-coded 64-bit DPD binary layout with raw text stored for clipboard copy.
+             */
             function renderBinaryVisual(res) {
                 const parts = [
                     `<span class="bit-sign" title="Sign bit (1 bit)">${res.signBit}</span>`,
@@ -65,6 +97,10 @@
                 binEl.dataset.raw = res.binarySpaced;
             }
 
+            /**
+             * Render IEEE 754 exception/status badges (Invalid Operation, Division by Zero,
+             * Overflow, Underflow, Inexact).
+             */
             function renderFlags(res, specialFlags) {
                 if (!flagsEl) return;
                 const badges = [];
@@ -76,6 +112,9 @@
                 flagsEl.innerHTML = badges.join(" ");
             }
 
+            /**
+             * Execute the selected GRS arithmetic operation and render steps + final result.
+             */
             function runSolve() {
                 errEl.textContent = "";
                 try {
@@ -121,7 +160,7 @@
                 });
             }
 
-            // Preset buttons
+            // Bind one-click test-case preset chips (auto-fills format, operation, and both operands)
             document.querySelectorAll("[data-arith-preset]").forEach((chip) => {
                 chip.addEventListener("click", () => {
                     formatEl.value = chip.getAttribute("data-arith-format") || "decimal";
@@ -133,7 +172,7 @@
                 });
             });
 
-            // Copy buttons
+            // Bind clipboard copy buttons for spaced binary and hex outputs
             document.querySelectorAll("[data-copy-target]").forEach((btn) => {
                 btn.addEventListener("click", () => {
                     const target = document.getElementById(btn.getAttribute("data-copy-target"));
@@ -154,30 +193,37 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function (D64) {
     "use strict";
 
-    const PRECISION = D64.PRECISION; // 16
+    // Core Decimal64 limits imported from decimal64.js
+    const PRECISION = D64.PRECISION; // 16 decimal digits
     const EMIN = D64.EMIN;           // -383
-    const EMAX = D64.EMAX;           // 384
+    const EMAX = D64.EMAX;           // +384
     const Q_MIN = D64.Q_MIN;         // -398
-    const Q_MAX = D64.Q_MAX;         // 369
+    const Q_MAX = D64.Q_MAX;         // +369
     const TEN = 10n;
     const POW10_16 = D64.pow10(16);
     const POW10_17 = D64.pow10(17);
 
+    /** Return "+" for sign 0 or "-" for sign 1. */
     function signChar(s) {
         return s ? "-" : "+";
     }
 
+    /** Format a 16-digit mantissa string as scientific "d0.d1d2...d15". */
     function fmtMantissa16(str16) {
         return `${str16[0]}.${str16.slice(1)}`;
     }
 
+    /** Format a signed 16-digit mantissa with its G, R, S digits and exponent for step logs. */
     function fmtGRS(sign, str16, g, r, s, exp) {
         return `${signChar(sign)}${fmtMantissa16(str16)} [G=${g}, R=${r}, S=${s}] × 10^${exp}`;
     }
 
     /**
      * Normalize a finite non-zero Decimal64 operand into 16-digit scientific form:
-     * (-1)^sign * m16 * 10^(E - 15), where 10^15 <= m16 < 10^16.
+     *   (-1)^sign * m16 * 10^(E - 15), where 10^15 <= m16 < 10^16 (MSD in 1..9).
+     *
+     * @param {object} op - Finite non-zero Decimal64 descriptor.
+     * @returns {{ sign: number, m16: bigint, str16: string, E: number, q: number }}
      */
     function normalize16(op) {
         const raw = op.coefficient.toString();
@@ -195,7 +241,12 @@
 
     /**
      * Shift a 16-digit unsigned mantissa string right by `shift` decimal positions
-     * into a 19-digit GRS register (16 mantissa digits + G + R + S).
+     * into a 19-digit GRS integer register: [16 mantissa digits][G][R][S].
+     * Any non-zero digit shifted past position 17 (Round) sets Sticky S = 1.
+     *
+     * @param {string} str16 - 16-digit normalized mantissa string.
+     * @param {number} shift - Non-negative right-shift count (E_large - E_small).
+     * @returns {{ mant16: string, G: number, R: number, S: number, grsInt: bigint }}
      */
     function shiftRightToGRS(str16, shift) {
         if (shift === 0) {
@@ -207,6 +258,7 @@
                 grsInt: BigInt(str16 + "000")
             };
         }
+        // Shift >= 18 pushes every digit beyond both Guard (pos 16) and Round (pos 17) into Sticky
         if (shift >= 18) {
             const nonZero = /[1-9]/.test(str16);
             const S = nonZero ? 1 : 0;
@@ -230,7 +282,9 @@
     }
 
     /**
-     * Shift a (mant16, G, R, S) tuple right by `subShift` positions for subnormal alignment.
+     * Shift a (mant16, G, R, S) tuple right by `subShift` decimal places when a result's
+     * exponent falls below Emin (-383), aligning it to the subnormal quantum q = -398
+     * while OR-ing any shifted-out non-zero digits into Sticky (S).
      */
     function shiftTupleRight(mant16, G, R, S, subShift) {
         if (subShift <= 0) {
@@ -256,7 +310,15 @@
     }
 
     /**
-     * Apply IEEE 754 Round-to-Nearest Ties-to-Even using Guard, Round, Sticky digits.
+     * Apply IEEE 754 Round-to-Nearest Ties-to-Even (RTTE) using the Guard, Round, and Sticky digits.
+     *
+     * Decision table:
+     *   - G < 5:                      truncate (keep mant16)
+     *   - G > 5:                      round up magnitude (+1)
+     *   - G == 5 and (R > 0 || S > 0): strictly above midpoint -> round up (+1)
+     *   - G == 5, R == 0, S == 0:     exact tie -> round up iff mant16 LSB is odd
+     *
+     * @returns {{ rounded: bigint, roundUp: boolean, inexact: boolean, reason: string }}
      */
     function applyGRSRounding(mant16, G, R, S) {
         const coeff = BigInt(mant16);
@@ -273,7 +335,7 @@
             roundUp = false;
             reason = `G = ${G} < 5 → Truncate (keep magnitude).`;
         } else {
-            // G === 5
+            // G === 5: check R and S to distinguish > half from exact tie
             if (R > 0 || S > 0) {
                 roundUp = true;
                 reason = `G = 5 with R = ${R}, S = ${S} (> exact half) → Round up magnitude (+1 to LSB).`;
@@ -290,6 +352,7 @@
         return { rounded, roundUp, inexact, reason };
     }
 
+    /** Parse a single operand string according to the selected format ("decimal" or "hex"). */
     function parseOperand(raw, format, label) {
         try {
             if (format === "hex") {
@@ -301,6 +364,7 @@
         }
     }
 
+    /** Build Step 1 log lines describing an operand's input, decoded Decimal64 value, and hex. */
     function describeOperand(label, op, rawInput, format) {
         const lines = [];
         if (format === "hex") {
@@ -322,6 +386,7 @@
         return lines;
     }
 
+    /** Append the final IEEE 754 Decimal64 summary step (Classification, Decimal, Binary, Hex). */
     function appendFinalStep(steps, stepNum, result) {
         steps.push(`Step ${stepNum}: Final IEEE 754 Decimal64 Encoding`);
         steps.push(`  Classification:  ${result.classification}`);
@@ -331,7 +396,10 @@
     }
 
     /**
-     * Perform GRS Subtraction: A - B
+     * Perform IEEE 754 Decimal64 Subtraction (A - B) using the 16-digit GRS method.
+     * Rewrites A - B as signed addition A + (-B) and handles all special cases first.
+     *
+     * @returns {{ result: object, steps: string[], specialFlags: { invalidOp: boolean, divByZero: boolean } }}
      */
     function subtractGRS(opA, opB, rawA, rawB, format) {
         const steps = [];
@@ -342,7 +410,7 @@
         steps.push(...describeOperand("Operand 2 (B)", opB, rawB, format));
         steps.push("");
 
-        // --- Special Case 1: NaN ---
+        // --- Special Case 1: NaN Propagation (sNaN raises Invalid Operation and quiets to qNaN) ---
         if (opA.kind === "snan" || opB.kind === "snan" || opA.kind === "qnan" || opB.kind === "qnan") {
             const hadSNaN = opA.kind === "snan" || opB.kind === "snan";
             if (hadSNaN) specialFlags.invalidOp = true;
@@ -358,9 +426,10 @@
             return { result, steps, specialFlags };
         }
 
-        const sB_eff = 1 - opB.sign; // A - B = A + (-B)
+        // Negate B's sign bit to evaluate A - B as A + (-B)
+        const sB_eff = 1 - opB.sign;
 
-        // --- Special Case 2: Infinities ---
+        // --- Special Case 2: Infinities (∞ - ∞ is indeterminate -> qNaN) ---
         if (opA.kind === "infinity" || opB.kind === "infinity") {
             steps.push("Step 2: Special Case — Infinity Arithmetic (A - B = A + (-B))");
             if (opA.kind === "infinity" && opB.kind === "infinity") {
@@ -386,7 +455,6 @@
                 appendFinalStep(steps, 3, result);
                 return { result, steps, specialFlags };
             }
-            // opB is infinity, opA is finite
             const result = D64.encodeInfinity(sB_eff);
             steps.push(`  Finite number minus (${opB.decimalString}) negates Infinity → ${result.decimalString}.`);
             steps.push("");
@@ -394,14 +462,15 @@
             return { result, steps, specialFlags };
         }
 
+        // IEEE 754-2008 preferred quantum for addition/subtraction is min(qA, qB)
         const qPref = Math.min(opA.exponent, opB.exponent);
 
-        // --- Special Case 3: Zeros ---
+        // --- Special Case 3: Signed Zero Operands ---
         if (opA.kind === "zero" || opB.kind === "zero") {
             steps.push("Step 2: Special Case — Zero Operand (A - B = A + (-B))");
             let result;
             if (opA.kind === "zero" && opB.kind === "zero") {
-                // Under RTTE: (-0) - (+0) = (-0) + (-0) = -0; all other zero combos yield +0
+                // Under RTTE (IEEE 754-2008 Section 6.3): only (-0) - (+0) = (-0) + (-0) produces -0
                 const resSign = opA.sign === 1 && sB_eff === 1 ? 1 : 0;
                 steps.push(`  (${opA.decimalString}) - (${opB.decimalString}) under RTTE yields ${resSign ? "-0" : "+0"} with quantum q = min(${opA.exponent}, ${opB.exponent}) = ${qPref}.`);
                 result = D64.encodeFiniteDecimal64(resSign, 0n, qPref);
@@ -419,17 +488,17 @@
             return { result, steps, specialFlags };
         }
 
-        // --- Finite Non-Zero GRS Subtraction ---
+        // --- Finite Non-Zero GRS Subtraction Pipeline ---
         const normA = normalize16(opA);
         const normB = normalize16(opB);
-        normB.sign = sB_eff; // Effective sign for A + (-B)
+        normB.sign = sB_eff; // Apply subtraction sign flip to B
 
         steps.push("Step 2: Rewrite Subtraction as Signed Addition & Normalize (16 Significant Digits)");
         steps.push(`  A      = ${signChar(normA.sign)}${fmtMantissa16(normA.str16)} × 10^${normA.E}  (qA = ${opA.exponent})`);
         steps.push(`  (-B)   = ${signChar(normB.sign)}${fmtMantissa16(normB.str16)} × 10^${normB.E}  (qB = ${opB.exponent}, sign flipped from ${signChar(opB.sign)} to ${signChar(sB_eff)})`);
         steps.push("");
 
-        // Order so L has larger magnitude (higher exponent, or larger mantissa if exponents tie)
+        // Identify larger-magnitude operand L and smaller-magnitude operand S_op
         let L, S_op;
         if (normA.E > normB.E || (normA.E === normB.E && normA.m16 >= normB.m16)) {
             L = normA;
@@ -439,6 +508,7 @@
             S_op = normA;
         }
 
+        // Step 3: Align smaller operand into the 19-digit GRS register [16 digits | G | R | S]
         const shift = L.E - S_op.E;
         const L_grs = shiftRightToGRS(L.str16, 0);
         const S_grs = shiftRightToGRS(S_op.str16, shift);
@@ -449,7 +519,7 @@
         steps.push(`  Smaller (shifted): ${fmtGRS(S_op.sign, S_grs.mant16, S_grs.G, S_grs.R, S_grs.S, L.E)}`);
         steps.push("");
 
-        // Step 4: Add or subtract 19-digit GRS integers
+        // Step 4: Add or subtract the 19-digit GRS register integers (guaranteed >= 0n)
         const sameSign = L.sign === S_op.sign;
         const resSign = L.sign;
         const rawResult = sameSign ? L_grs.grsInt + S_grs.grsInt : L_grs.grsInt - S_grs.grsInt;
@@ -457,6 +527,7 @@
         steps.push(`Step 4: Perform Effective Mantissa ${sameSign ? "Addition (Same Signs)" : "Subtraction (Opposite Signs)"}`);
         steps.push(`  Sign of result: ${signChar(resSign)} (follows larger-magnitude operand)`);
 
+        // Exact cancellation yields +0 under RTTE (IEEE 754-2008 Section 6.3)
         if (rawResult === 0n) {
             steps.push("  Exact cancellation: mantissa difference = 0.");
             steps.push(`  Under RTTE, exact cancellation yields +0 with preferred quantum q = min(${opA.exponent}, ${opB.exponent}) = ${qPref}.`);
@@ -466,12 +537,13 @@
             return { result, steps, specialFlags };
         }
 
+        // Step 5: Re-normalize the raw 19-digit GRS result (handle carry-out or leading cancellation)
         let E_res = L.E;
         const rawStr = rawResult.toString();
         let mant16, G, R, S;
 
         if (rawStr.length === 20) {
-            // Addition carry-out (e.g., 9.99... + 0.01... = 10.00...)
+            // Addition overflowed 19 digits -> shift right by 1, folding old R and S into new S
             const rawMant17 = `${rawStr.slice(0, 2)}.${rawStr.slice(2, 17)}`;
             steps.push(`  Raw 20-digit sum: ${signChar(resSign)}${rawMant17} [G=${rawStr[17]}, R=${rawStr[18]}, S=${rawStr[19]}] × 10^${E_res}`);
             mant16 = rawStr.slice(0, 16);
@@ -484,6 +556,7 @@
             steps.push(`  Carry-out occurred → shift right by 1 digit, increment exponent to E = ${E_res}:`);
             steps.push(`  Normalized: ${fmtGRS(resSign, mant16, G, R, S, E_res)}`);
         } else if (rawStr.length === 19) {
+            // Already normalized (MSD in 1..9); normalize sticky bit (borrow can leave 9 in S slot)
             mant16 = rawStr.slice(0, 16);
             G = Number(rawStr[16]);
             R = Number(rawStr[17]);
@@ -493,7 +566,7 @@
             steps.push("Step 5: Normalize Result");
             steps.push(`  Already normalized (MSD = ${mant16[0]}, E = ${E_res}).`);
         } else {
-            // Left shift due to leading-digit cancellation
+            // Leading-digit cancellation -> shift left so MSD is non-zero and decrement E_res
             const leftShift = 19 - rawStr.length;
             const rawPadded19 = rawStr.padStart(19, "0");
             steps.push(`  Raw difference: ${signChar(resSign)}${fmtMantissa16(rawPadded19.slice(0, 16))} [G=${rawPadded19[16]}, R=${rawPadded19[17]}, S=${rawPadded19[18]}] × 10^${E_res}`);
@@ -509,7 +582,7 @@
             steps.push(`  Normalized: ${fmtGRS(resSign, mant16, G, R, S, E_res)}`);
         }
 
-        // Subnormal alignment if E_res < EMIN (-383)
+        // Subnormal alignment if scientific exponent fell below Emin (-383)
         if (E_res < EMIN) {
             const subShift = EMIN - E_res;
             const shifted = shiftTupleRight(mant16, G, R, S, subShift);
@@ -523,7 +596,7 @@
         }
         steps.push("");
 
-        // Step 6: GRS Rounding (RTTE)
+        // Step 6: Apply RTTE rounding using G, R, S and handle post-rounding carry/overflow
         steps.push("Step 6: GRS Rounding (Round-to-Nearest Ties-to-Even)");
         const r = applyGRSRounding(mant16, G, R, S);
         steps.push(`  ${r.reason}`);
@@ -535,7 +608,6 @@
             steps.push(`  Rounding carry-out → re-normalize to 1.000000000000000 × 10^${E_res}.`);
         }
 
-        // Overflow check
         if (E_res > EMAX) {
             steps.push(`  Exponent E = ${E_res} exceeds Emax (${EMAX}) → OVERFLOW to ${resSign ? "-Infinity" : "+Infinity"}.`);
             steps.push("");
@@ -544,6 +616,7 @@
             return { result, steps, specialFlags };
         }
 
+        // Adjust quantum toward IEEE 754 preferred cohort min(qA, qB) and encode final Decimal64
         const qRes = E_res - (PRECISION - 1);
         const adj = D64.applyPreferredQuantum(roundedCoeff, qRes, qPref);
         const isSubnormal = adj.coefficient !== 0n && (adj.coefficient.toString().length - 1 + adj.exponent) < EMIN;
@@ -560,7 +633,11 @@
     }
 
     /**
-     * Perform GRS Division: A ÷ B
+     * Perform IEEE 754 Decimal64 Division (A ÷ B) using the 16-digit GRS method.
+     * Computes 18 exact decimal quotient digits (16 significand + G + R) plus remainder
+     * for Sticky (S), after handling all IEEE 754 special cases.
+     *
+     * @returns {{ result: object, steps: string[], specialFlags: { invalidOp: boolean, divByZero: boolean } }}
      */
     function divideGRS(opA, opB, rawA, rawB, format) {
         const steps = [];
@@ -571,7 +648,7 @@
         steps.push(...describeOperand("Operand 2 (B / Divisor)", opB, rawB, format));
         steps.push("");
 
-        // --- Special Case 1: NaN ---
+        // --- Special Case 1: NaN Propagation ---
         if (opA.kind === "snan" || opB.kind === "snan" || opA.kind === "qnan" || opB.kind === "qnan") {
             const hadSNaN = opA.kind === "snan" || opB.kind === "snan";
             if (hadSNaN) specialFlags.invalidOp = true;
@@ -587,9 +664,10 @@
             return { result, steps, specialFlags };
         }
 
+        // Result sign for all non-NaN division results is XOR of operand signs
         const resSign = opA.sign ^ opB.sign;
 
-        // --- Special Case 2: 0/0 or ∞/∞ ---
+        // --- Special Case 2: Indeterminate Forms (0 ÷ 0 or ∞ ÷ ∞ -> qNaN) ---
         if ((opA.kind === "zero" && opB.kind === "zero") || (opA.kind === "infinity" && opB.kind === "infinity")) {
             specialFlags.invalidOp = true;
             steps.push("Step 2: Special Case — Indeterminate Form");
@@ -601,7 +679,7 @@
             return { result, steps, specialFlags };
         }
 
-        // --- Special Case 3: Division by Zero (non-zero ÷ ±0) ---
+        // --- Special Case 3: Division by Zero (non-zero ÷ ±0 -> ±Infinity) ---
         if (opB.kind === "zero") {
             if (opA.kind !== "infinity") {
                 specialFlags.divByZero = true;
@@ -615,7 +693,7 @@
             return { result, steps, specialFlags };
         }
 
-        // --- Special Case 4: Infinity ÷ finite non-zero ---
+        // --- Special Case 4: Infinity ÷ finite non-zero -> ±Infinity ---
         if (opA.kind === "infinity") {
             const result = D64.encodeInfinity(resSign);
             steps.push("Step 2: Special Case — Infinity Divided by Finite Non-Zero");
@@ -626,7 +704,7 @@
             return { result, steps, specialFlags };
         }
 
-        // --- Special Case 5: Finite ÷ Infinity ---
+        // --- Special Case 5: Finite ÷ ±Infinity -> ±0 with quantum Q_MIN (-398) ---
         if (opB.kind === "infinity") {
             const result = D64.encodeFiniteDecimal64(resSign, 0n, Q_MIN);
             steps.push("Step 2: Special Case — Finite Divided by Infinity");
@@ -638,7 +716,7 @@
             return { result, steps, specialFlags };
         }
 
-        // --- Special Case 6: ±0 ÷ finite non-zero ---
+        // --- Special Case 6: ±0 ÷ finite non-zero -> ±0 with clamped quantum (qA - qB) ---
         if (opA.kind === "zero") {
             const qPref = Math.max(Q_MIN, Math.min(Q_MAX, opA.exponent - opB.exponent));
             const result = D64.encodeFiniteDecimal64(resSign, 0n, qPref);
@@ -650,10 +728,10 @@
             return { result, steps, specialFlags };
         }
 
-        // --- Finite Non-Zero GRS Division ---
+        // --- Finite Non-Zero GRS Division Pipeline ---
         const normA = normalize16(opA);
         const normB = normalize16(opB);
-        const qPref = opA.exponent - opB.exponent;
+        const qPref = opA.exponent - opB.exponent; // IEEE 754 preferred quantum for exact division
 
         steps.push("Step 2: Determine Sign & Normalize Operands (16 Significant Digits)");
         steps.push(`  Result Sign: S = ${opA.sign} XOR ${opB.sign} = ${resSign} (${signChar(resSign)})`);
@@ -661,6 +739,7 @@
         steps.push(`  Divisor  (B): ${fmtMantissa16(normB.str16)} × 10^${normB.E}  (qB = ${opB.exponent})`);
         steps.push("");
 
+        // Align dividend so that quotient num/den always lies strictly in [1, 10)
         let E_res = normA.E - normB.E;
         let num = normA.m16;
         const den = normB.m16;
@@ -676,11 +755,11 @@
         }
         steps.push("");
 
-        // Compute 18 exact quotient digits (16 mantissa + G + R) + remainder for Sticky (S)
+        // Compute 18 exact decimal quotient digits (16 mantissa + G + R) and exact remainder (for S)
         const scaledDividend = num * POW10_17;
-        const Q18 = scaledDividend / den;
+        const Q18 = scaledDividend / den; // Guaranteed 10^17 <= Q18 < 10^18 (18 digits)
         const rem = scaledDividend % den;
-        const qStr = Q18.toString(); // Guaranteed 18 digits since 1 <= num/den < 10
+        const qStr = Q18.toString();
 
         let mant16 = qStr.slice(0, 16);
         let G = Number(qStr[16]);
@@ -693,7 +772,7 @@
         steps.push(`  Pre-rounding GRS value:      ${fmtGRS(resSign, mant16, G, R, S, E_res)}`);
         steps.push("");
 
-        // Subnormal alignment if E_res < EMIN (-383)
+        // Subnormal alignment when E_res < Emin (-383)
         let stepNum = 5;
         if (E_res < EMIN) {
             const subShift = EMIN - E_res;
@@ -710,7 +789,7 @@
             stepNum += 1;
         }
 
-        // GRS Rounding (RTTE)
+        // Apply GRS Rounding (RTTE) and handle carry-out, overflow, and underflow
         steps.push(`Step ${stepNum}: GRS Rounding (Round-to-Nearest Ties-to-Even)`);
         const r = applyGRSRounding(mant16, G, R, S);
         steps.push(`  ${r.reason}`);
@@ -722,7 +801,6 @@
             steps.push(`  Rounding carry-out → re-normalize to 1.000000000000000 × 10^${E_res}.`);
         }
 
-        // Overflow check
         if (E_res > EMAX) {
             steps.push(`  Exponent E = ${E_res} exceeds Emax (${EMAX}) → OVERFLOW to ${resSign ? "-Infinity" : "+Infinity"}.`);
             steps.push("");
@@ -731,7 +809,6 @@
             return { result, steps, specialFlags };
         }
 
-        // Underflow to zero check
         if (roundedCoeff === 0n) {
             steps.push(`  Result rounded to 0 below subnormal minimum → UNDERFLOW to ${resSign ? "-0" : "+0"} (q = ${Q_MIN}).`);
             steps.push("");
@@ -744,8 +821,8 @@
         let finalCoeff = roundedCoeff;
         let finalQ = qRes;
 
-        // Per IEEE 754-2008: when division is exact, adjust trailing zeros toward preferred exponent qA - qB.
-        // When inexact, keep full 16-digit precision (unless clamping qRes > Q_MAX).
+        // IEEE 754-2008 division cohort rule: exact quotients trim/pad toward qA - qB;
+        // inexact quotients retain full 16-digit significand precision.
         if (!r.inexact) {
             const adj = D64.applyPreferredQuantum(roundedCoeff, qRes, qPref);
             finalCoeff = adj.coefficient;
@@ -767,7 +844,11 @@
     }
 
     /**
-     * Main entry point for GRS Arithmetic.
+     * Public entry point for GRS Arithmetic.
+     * @param {string} rawOp1 - Operand 1 string (decimal or 16-digit hex).
+     * @param {string} rawOp2 - Operand 2 string (decimal or 16-digit hex).
+     * @param {"decimal"|"hex"} [format="decimal"] - Input format.
+     * @param {"sub"|"div"} [operation="sub"] - Operation selector.
      */
     function computeGRS(rawOp1, rawOp2, format = "decimal", operation = "sub") {
         const fmt = format === "hex" ? "hex" : "decimal";

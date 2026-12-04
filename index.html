@@ -1,9 +1,20 @@
 <!DOCTYPE html>
+<!--
+  ============================================================================
+  CSARCH2 — Machine 5: IEEE 754 Decimal 64-bit Floating-Point Machine (Group 5)
+  Page 1 (index.html): Specification 1 — Decimal to IEEE 754 Decimal64 (DPD)
+  ============================================================================
+  Inputs:  Any decimal number (standard, scientific, or special case keywords).
+  Outputs: Classification, Encoded Decimal Value, Binary with proper spacing
+           (1 | 5 | 8 | 10x5 bits), 16-digit Hexadecimal, and Field Breakdown.
+  Scripts: js/decimal64.js (DPD math core), js/ieee.js (page UI controller).
+-->
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CSARCH Group 5 - IEEE 754 Decimal64 Converter</title>
+    <!-- Academic & Monospace Typography (gracefully falls back offline) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -11,12 +22,14 @@
 </head>
 <body>
     <div class="page-shell">
+        <!-- University-themed Hero Banner -->
         <header class="hero-header">
             <div class="hero-eyebrow">De La Salle University &bull; CSARCH2 &bull; Group 5</div>
             <h1>IEEE 754 Decimal-64 Floating-Point Machine</h1>
             <p>Machine 5 &mdash; Decimal Double-Precision Conversion, Rounding &amp; GRS Arithmetic</p>
         </header>
 
+        <!-- Three-Module Specification Navigation Bar -->
         <nav class="topnav" aria-label="Main Navigation">
             <a class="nav-link active" href="index.html">
                 <span class="nav-step">1</span>
@@ -40,6 +53,7 @@
                 </p>
             </div>
 
+            <!-- Input Form & Categorized One-Click Test Cases -->
             <div class="input-panel">
                 <div class="form-group">
                     <label for="ieee-input">Decimal Number</label>
@@ -51,24 +65,50 @@
                     <button type="button" id="ieee-clear-btn" class="btn-secondary">Clear</button>
                 </div>
 
-                <div class="presets">
-                    <span class="presets-label">Examples</span>
-                    <button type="button" class="preset-chip" data-ieee-preset="-123.45">-123.45</button>
-                    <button type="button" class="preset-chip" data-ieee-preset="0.1">0.1</button>
-                    <button type="button" class="preset-chip" data-ieee-preset="-0">-0</button>
-                    <button type="button" class="preset-chip" data-ieee-preset="1e-390">Subnormal (1e-390)</button>
-                    <button type="button" class="preset-chip" data-ieee-preset="1e385">Overflow (1e385)</button>
-                    <button type="button" class="preset-chip" data-ieee-preset="1e-400">Underflow (1e-400)</button>
-                    <button type="button" class="preset-chip" data-ieee-preset="Infinity">Infinity</button>
-                    <button type="button" class="preset-chip" data-ieee-preset="-Infinity">-Infinity</button>
-                    <button type="button" class="preset-chip" data-ieee-preset="NaN">qNaN</button>
-                    <button type="button" class="preset-chip" data-ieee-preset="sNaN">sNaN</button>
+                <!-- Complete Test-Case Suite (Normal, Edge/Boundary, Special, Invalid) -->
+                <div class="presets" aria-label="Test Case Examples">
+                    <div class="preset-group">
+                        <span class="presets-label">Normal Cases</span>
+                        <button type="button" class="preset-chip" data-ieee-preset="123.45">Positive (123.45)</button>
+                        <button type="button" class="preset-chip" data-ieee-preset="-123.45">Negative (-123.45)</button>
+                        <button type="button" class="preset-chip" data-ieee-preset="0.1">Fraction (0.1)</button>
+                        <button type="button" class="preset-chip" data-ieee-preset="100">Integer (100)</button>
+                        <button type="button" class="preset-chip" data-ieee-preset="1.25e-5">Scientific (1.25e-5)</button>
+                        <button type="button" class="preset-chip" data-ieee-preset="9876543210987654">MSD 8/9 (9876543210987654)</button>
+                        <button type="button" class="preset-chip" data-ieee-preset="1.500">Quantum Cohort (1.500)</button>
+                    </div>
+                    <div class="preset-group">
+                        <span class="presets-label">Edge Cases</span>
+                        <button type="button" class="preset-chip" data-ieee-preset="12345678901234565">&gt;16 Digits Tie (12345678901234565)</button>
+                        <button type="button" class="preset-chip" data-ieee-preset="1e370">Clamped Exp (1e370)</button>
+                        <button type="button" class="preset-chip" data-ieee-preset="9.999999999999999e384">Max Normal (9.999...e384)</button>
+                        <button type="button" class="preset-chip" data-ieee-preset="1e-383">Min Normal (1e-383)</button>
+                        <button type="button" class="preset-chip" data-ieee-preset="1e-390">Subnormal (1e-390)</button>
+                        <button type="button" class="preset-chip" data-ieee-preset="-5e-395">Neg Subnormal (-5e-395)</button>
+                        <button type="button" class="preset-chip" data-ieee-preset="1e-398">Min Subnormal (1e-398)</button>
+                    </div>
+                    <div class="preset-group">
+                        <span class="presets-label">Special Cases</span>
+                        <button type="button" class="preset-chip preset-chip-warn" data-ieee-preset="0">+0</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-ieee-preset="-0">-0</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-ieee-preset="1e385">Overflow (1e385)</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-ieee-preset="-1e385">Neg Overflow (-1e385)</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-ieee-preset="1e-400">Underflow (1e-400)</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-ieee-preset="-1e-400">Neg Underflow (-1e-400)</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-ieee-preset="Infinity">+Infinity</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-ieee-preset="-Infinity">-Infinity</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-ieee-preset="NaN">qNaN</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-ieee-preset="sNaN">sNaN</button>
+                        <button type="button" class="preset-chip preset-chip-danger" data-ieee-preset="abc">Invalid (abc)</button>
+                    </div>
                 </div>
             </div>
 
+            <!-- Validation Alerts & IEEE 754 Status Badges -->
             <p id="ieee-error" class="error-text" role="alert"></p>
             <div id="ieee-flags" class="flags-row"></div>
 
+            <!-- Primary Output Table: Classification, Value, Spaced Binary, Hex -->
             <h3 class="section-heading">Encoded Representation</h3>
             <div class="table-wrap">
                 <table>
@@ -109,6 +149,7 @@
                 </table>
             </div>
 
+            <!-- Color Legend for the 64-Bit Decimal64 DPD Layout -->
             <div class="bit-legend">
                 <span class="bit-legend-title">Bit Layout (64 bits):</span>
                 <span class="bit-sign">Sign (1)</span>
@@ -117,6 +158,7 @@
                 <span class="bit-dpd">5 &times; DPD Declets (50)</span>
             </div>
 
+            <!-- Detailed Component Breakdown Table -->
             <h3 class="section-heading">IEEE 754 Decimal64 Field Breakdown</h3>
             <div class="table-wrap">
                 <table>
@@ -140,6 +182,7 @@
         </footer>
     </div>
 
+    <!-- Offline-compatible Vanilla JS Modules -->
     <script src="js/decimal64.js"></script>
     <script src="js/ieee.js"></script>
 </body>

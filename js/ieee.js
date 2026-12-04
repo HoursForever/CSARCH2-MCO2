@@ -1,10 +1,20 @@
 /**
- * UI Controller for Spec 1: Decimal to IEEE 754 Decimal64 (DPD) Converter
+ * ============================================================================
+ * UI Controller — Specification 1: Decimal to IEEE 754 Decimal64 Converter
+ * ============================================================================
+ * CSARCH2 — Machine 5: Decimal 64-bit Floating-Point Machine (Group 5)
+ *
+ * Connects index.html form controls, preset test-case chips, and clipboard
+ * copy buttons to the core window.Decimal64 DPD engine (js/decimal64.js).
+ * Renders Classification, Encoded Value, color-coded Spaced Binary (1|5|8|10x5),
+ * 16-digit Hexadecimal, IEEE 754 exception flags, and the 6-row Field Breakdown.
+ * ============================================================================
  */
 (function () {
     "use strict";
 
     document.addEventListener("DOMContentLoaded", () => {
+        // Cache DOM element references for inputs, controls, and output cells
         const inputEl = document.getElementById("ieee-input");
         const btnEl = document.getElementById("ieee-convert-btn");
         const clearEl = document.getElementById("ieee-clear-btn");
@@ -16,15 +26,27 @@
         const breakdownEl = document.getElementById("ieee-breakdown");
         const flagsEl = document.getElementById("ieee-flags");
 
+        /**
+         * Reset all output displays to their default placeholder state (used on Clear or error).
+         */
         function resetOutputs() {
             classEl.textContent = "-";
             if (decValEl) decValEl.textContent = "-";
             binEl.textContent = "-";
+            delete binEl.dataset.raw;
             hexEl.textContent = "-";
-            if (breakdownEl) breakdownEl.innerHTML = "";
+            delete hexEl.dataset.raw;
+            if (breakdownEl) {
+                breakdownEl.innerHTML =
+                    '<tr><td colspan="2" class="mono empty-cell">Enter a decimal number and click Convert to inspect the bit fields.</td></tr>';
+            }
             if (flagsEl) flagsEl.innerHTML = "";
         }
 
+        /**
+         * Render status badges when Overflow, Underflow, or Inexact rounding occurs.
+         * @param {{ overflow: boolean, underflow: boolean, inexact: boolean }} flags
+         */
         function renderFlags(flags) {
             if (!flagsEl) return;
             const badges = [];
@@ -34,8 +56,13 @@
             flagsEl.innerHTML = badges.join(" ");
         }
 
+        /**
+         * Render the 64-bit spaced binary string with color-coded bit-field pills
+         * (Sign = 1, Combination = 5, Exp Cont = 8, five DPD Declets = 50 bits)
+         * while preserving the raw spaced string in data-raw for clean copy-to-clipboard.
+         * @param {object} res - Encoded Decimal64 object from window.Decimal64.
+         */
         function renderBinaryVisual(res) {
-            // Render exact spaced binary with subtle color-coded spans (preserving copyable text with spaces)
             const parts = [
                 `<span class="bit-sign" title="Sign bit (1 bit)">${res.signBit}</span>`,
                 `<span class="bit-comb" title="Combination field (5 bits)">${res.combination}</span>`,
@@ -49,6 +76,11 @@
             binEl.dataset.raw = res.binarySpaced;
         }
 
+        /**
+         * Populate the component breakdown table detailing sign, combination field,
+         * exponent continuation, biased/unbiased exponent, 16-digit coefficient, and scientific form.
+         * @param {object} res - Encoded Decimal64 object.
+         */
         function renderBreakdown(res) {
             if (!breakdownEl) return;
             const isFinite = res.kind === "normal" || res.kind === "subnormal" || res.kind === "zero";
@@ -63,23 +95,27 @@
                 ["Exponent Continuation (8 bits)", res.expCont],
                 [
                     "Exponent (Unbiased / Biased +398)",
-                    isFinite ? `q = ${res.exponent}  |  E_biased = ${res.biasedExponent} (${res.biasedExponent.toString(2).padStart(10, "0")})` : "Special Encoding"
+                    isFinite
+                        ? `q = ${res.exponent}  |  E_biased = ${res.biasedExponent} (${res.biasedExponent.toString(2).padStart(10, "0")})`
+                        : "Special Encoding"
                 ],
                 [
                     "16-Digit Coefficient (MSD + 5 Declets)",
-                    isFinite ? `${msd} | ${trailing}` : (res.kind === "infinity" ? "All zeros (Infinity)" : `Payload = ${res.payload}`)
+                    isFinite
+                        ? `${msd} | ${trailing}`
+                        : (res.kind === "infinity" ? "All zeros (Infinity)" : `Payload = ${res.payload}`)
                 ],
                 ["Scientific Form", res.scientificString]
             ];
 
             breakdownEl.innerHTML = rows
-                .map(
-                    ([label, val]) =>
-                        `<tr><td>${label}</td><td class="mono">${val}</td></tr>`
-                )
+                .map(([label, val]) => `<tr><td>${label}</td><td class="mono">${val}</td></tr>`)
                 .join("");
         }
 
+        /**
+         * Execute conversion from the input field and update all result tables or display validation errors.
+         */
         function runConvert() {
             errEl.textContent = "";
             try {
@@ -97,6 +133,7 @@
             }
         }
 
+        // Trigger conversion on button click or Enter key
         btnEl.addEventListener("click", runConvert);
         inputEl.addEventListener("keydown", (e) => {
             if (e.key === "Enter") {
@@ -105,6 +142,7 @@
             }
         });
 
+        // Clear form and reset outputs
         if (clearEl) {
             clearEl.addEventListener("click", () => {
                 inputEl.value = "";
@@ -114,7 +152,7 @@
             });
         }
 
-        // Preset buttons
+        // Bind one-click test-case preset chips for quick demo walkthroughs
         document.querySelectorAll("[data-ieee-preset]").forEach((chip) => {
             chip.addEventListener("click", () => {
                 inputEl.value = chip.getAttribute("data-ieee-preset");
@@ -122,7 +160,7 @@
             });
         });
 
-        // Copy buttons
+        // Bind clipboard copy buttons for spaced binary and hexadecimal outputs
         document.querySelectorAll("[data-copy-target]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const target = document.getElementById(btn.getAttribute("data-copy-target"));

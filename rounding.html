@@ -1,4 +1,15 @@
 <!DOCTYPE html>
+<!--
+  ============================================================================
+  CSARCH2 — Machine 5: IEEE 754 Decimal 64-bit Floating-Point Machine (Group 5)
+  Page 2 (rounding.html): Specification 2 — Rounding Methods Demonstration
+  ============================================================================
+  Inputs:  A number in Decimal (Base 10) or Binary (Base 2) format, plus the
+           target number of digits (Significant Digits or Fractional Digits).
+  Outputs: Simultaneous results for all 4 IEEE 754 rounding methods:
+           Chopping, Round-Up, Round-Down, and Round-to-Nearest Ties-to-Even.
+  Scripts: js/rounding.js (exact BigInt rounding engine & UI controller).
+-->
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
@@ -11,12 +22,14 @@
 </head>
 <body>
     <div class="page-shell">
+        <!-- University-themed Hero Banner -->
         <header class="hero-header">
             <div class="hero-eyebrow">De La Salle University &bull; CSARCH2 &bull; Group 5</div>
             <h1>IEEE 754 Decimal-64 Floating-Point Machine</h1>
             <p>Machine 5 &mdash; Decimal Double-Precision Conversion, Rounding &amp; GRS Arithmetic</p>
         </header>
 
+        <!-- Three-Module Specification Navigation Bar -->
         <nav class="topnav" aria-label="Main Navigation">
             <a class="nav-link" href="index.html">
                 <span class="nav-step">1</span>
@@ -40,6 +53,7 @@
                 </p>
             </div>
 
+            <!-- Input Form & Categorized One-Click Test Cases -->
             <div class="input-panel">
                 <div class="form-row">
                     <div class="form-group">
@@ -74,20 +88,47 @@
                     <button type="button" id="round-clear-btn" class="btn-secondary">Clear</button>
                 </div>
 
-                <div class="presets">
-                    <span class="presets-label">Examples</span>
-                    <button type="button" class="preset-chip" data-round-preset="12.35" data-round-base="decimal" data-round-mode="significant" data-round-digits="3">Dec Tie Odd (12.35 &rarr; 3)</button>
-                    <button type="button" class="preset-chip" data-round-preset="12.45" data-round-base="decimal" data-round-mode="significant" data-round-digits="3">Dec Tie Even (12.45 &rarr; 3)</button>
-                    <button type="button" class="preset-chip" data-round-preset="-12.345" data-round-base="decimal" data-round-mode="significant" data-round-digits="3">Neg Dec (-12.345 &rarr; 3)</button>
-                    <button type="button" class="preset-chip" data-round-preset="101.11" data-round-base="binary" data-round-mode="significant" data-round-digits="4">Bin Tie Odd (101.11 &rarr; 4)</button>
-                    <button type="button" class="preset-chip" data-round-preset="101.01" data-round-base="binary" data-round-mode="significant" data-round-digits="4">Bin Tie Even (101.01 &rarr; 4)</button>
-                    <button type="button" class="preset-chip" data-round-preset="-101.1101" data-round-base="binary" data-round-mode="fractional" data-round-digits="2">Neg Bin Frac (-101.1101 &rarr; 2)</button>
+                <!-- Complete Test-Case Suite (Decimal, Binary, Edge & Invalid Cases) -->
+                <div class="presets" aria-label="Test Case Examples">
+                    <div class="preset-group">
+                        <span class="presets-label">Decimal Cases</span>
+                        <button type="button" class="preset-chip" data-round-preset="12.346" data-round-base="decimal" data-round-mode="significant" data-round-digits="4">Normal Pos (12.346 &rarr; 4)</button>
+                        <button type="button" class="preset-chip" data-round-preset="-12.345" data-round-base="decimal" data-round-mode="significant" data-round-digits="3">Normal Neg (-12.345 &rarr; 3)</button>
+                        <button type="button" class="preset-chip" data-round-preset="12.35" data-round-base="decimal" data-round-mode="significant" data-round-digits="3">Tie Odd (12.35 &rarr; 3)</button>
+                        <button type="button" class="preset-chip" data-round-preset="12.45" data-round-base="decimal" data-round-mode="significant" data-round-digits="3">Tie Even (12.45 &rarr; 3)</button>
+                        <button type="button" class="preset-chip" data-round-preset="12.4501" data-round-base="decimal" data-round-mode="significant" data-round-digits="3">Over Tie (12.4501 &rarr; 3)</button>
+                        <button type="button" class="preset-chip" data-round-preset="9.99" data-round-base="decimal" data-round-mode="significant" data-round-digits="2">Carry-Out (9.99 &rarr; 2)</button>
+                        <button type="button" class="preset-chip" data-round-preset="1234.5" data-round-base="decimal" data-round-mode="significant" data-round-digits="2">Whole Scale (1234.5 &rarr; 2)</button>
+                        <button type="button" class="preset-chip" data-round-preset="1.2345e-3" data-round-base="decimal" data-round-mode="significant" data-round-digits="3">Scientific (1.2345e-3 &rarr; 3)</button>
+                        <button type="button" class="preset-chip" data-round-preset="0.05" data-round-base="decimal" data-round-mode="fractional" data-round-digits="1">Frac Tie (0.05 &rarr; 1 frac)</button>
+                        <button type="button" class="preset-chip" data-round-preset="-0.004" data-round-base="decimal" data-round-mode="fractional" data-round-digits="1">Neg Frac (-0.004 &rarr; 1 frac)</button>
+                    </div>
+                    <div class="preset-group">
+                        <span class="presets-label">Binary Cases</span>
+                        <button type="button" class="preset-chip" data-round-preset="101.101" data-round-base="binary" data-round-mode="significant" data-round-digits="4">Normal (101.101 &rarr; 4)</button>
+                        <button type="button" class="preset-chip" data-round-preset="101.11" data-round-base="binary" data-round-mode="significant" data-round-digits="4">Tie Odd (101.11 &rarr; 4)</button>
+                        <button type="button" class="preset-chip" data-round-preset="101.01" data-round-base="binary" data-round-mode="significant" data-round-digits="4">Tie Even (101.01 &rarr; 4)</button>
+                        <button type="button" class="preset-chip" data-round-preset="101.011" data-round-base="binary" data-round-mode="significant" data-round-digits="4">Over Half (101.011 &rarr; 4)</button>
+                        <button type="button" class="preset-chip" data-round-preset="-101.11" data-round-base="binary" data-round-mode="significant" data-round-digits="4">Neg Tie (-101.11 &rarr; 4)</button>
+                        <button type="button" class="preset-chip" data-round-preset="1.111" data-round-base="binary" data-round-mode="significant" data-round-digits="3">Carry-Out (1.111 &rarr; 3)</button>
+                        <button type="button" class="preset-chip" data-round-preset="1.01101p-2" data-round-base="binary" data-round-mode="significant" data-round-digits="4">Bin Sci (1.01101p-2 &rarr; 4)</button>
+                        <button type="button" class="preset-chip" data-round-preset="-101.1101" data-round-base="binary" data-round-mode="fractional" data-round-digits="2">Neg Frac (-101.1101 &rarr; 2 frac)</button>
+                        <button type="button" class="preset-chip" data-round-preset="101.1" data-round-base="binary" data-round-mode="fractional" data-round-digits="0">Zero Frac (101.1 &rarr; 0 frac)</button>
+                    </div>
+                    <div class="preset-group">
+                        <span class="presets-label">Edge / Error</span>
+                        <button type="button" class="preset-chip preset-chip-warn" data-round-preset="12.3" data-round-base="decimal" data-round-mode="significant" data-round-digits="5">Exact Pad (12.3 &rarr; 5)</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-round-preset="-0" data-round-base="decimal" data-round-mode="significant" data-round-digits="3">Signed Zero (-0 &rarr; 3)</button>
+                        <button type="button" class="preset-chip preset-chip-danger" data-round-preset="102.1" data-round-base="binary" data-round-mode="significant" data-round-digits="3">Invalid Binary (102.1)</button>
+                    </div>
                 </div>
             </div>
 
+            <!-- Validation Alerts & Guard/Sticky Diagnostic Banner -->
             <p id="round-error" class="error-text" role="alert"></p>
             <div id="round-details" class="summary-note"></div>
 
+            <!-- Output Table: All Four Required Rounding Methods -->
             <h3 class="section-heading">Rounded Results</h3>
             <div class="table-wrap">
                 <table>

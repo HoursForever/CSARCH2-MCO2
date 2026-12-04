@@ -1,4 +1,15 @@
 <!DOCTYPE html>
+<!--
+  ============================================================================
+  CSARCH2 — Machine 5: IEEE 754 Decimal 64-bit Floating-Point Machine (Group 5)
+  Page 3 (arithmetic.html): Specification 3 — GRS Subtraction & Division
+  ============================================================================
+  Inputs:  Operands A and B in Decimal or IEEE 754 Decimal64 Hexadecimal, plus
+           operation type (Subtraction or Division).
+  Outputs: Step-by-step GRS walkthrough and Final Result (including all special
+           cases) in Decimal, properly spaced Binary, and Hexadecimal.
+  Scripts: js/decimal64.js (DPD core), js/arithmetic.js (GRS engine & UI).
+-->
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
@@ -11,12 +22,14 @@
 </head>
 <body>
     <div class="page-shell">
+        <!-- University-themed Hero Banner -->
         <header class="hero-header">
             <div class="hero-eyebrow">De La Salle University &bull; CSARCH2 &bull; Group 5</div>
             <h1>IEEE 754 Decimal-64 Floating-Point Machine</h1>
             <p>Machine 5 &mdash; Decimal Double-Precision Conversion, Rounding &amp; GRS Arithmetic</p>
         </header>
 
+        <!-- Three-Module Specification Navigation Bar -->
         <nav class="topnav" aria-label="Main Navigation">
             <a class="nav-link" href="index.html">
                 <span class="nav-step">1</span>
@@ -40,6 +53,7 @@
                 </p>
             </div>
 
+            <!-- Input Form & Categorized One-Click Test Cases -->
             <div class="input-panel">
                 <div class="form-row">
                     <div class="form-group">
@@ -74,25 +88,66 @@
                     <button type="button" id="arith-clear-btn" class="btn-secondary">Clear</button>
                 </div>
 
-                <div class="presets">
-                    <span class="presets-label">Examples</span>
-                    <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="12.5" data-arith-op2="0.00375">Dec Sub (12.5 &minus; 0.00375)</button>
-                    <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="1" data-arith-op2="5e-17">GRS Tie Sub (1 &minus; 5e-17)</button>
-                    <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="1" data-arith-op2="3">Dec Div (1 &divide; 3)</button>
-                    <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="hex" data-arith-op="sub" data-arith-op1="22340000000000A5" data-arith-op2="22300000000001F5">Hex Sub (12.5 &minus; 3.75)</button>
-                    <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="hex" data-arith-op="div" data-arith-op1="2238000000000010" data-arith-op2="2238000000000003">Hex Div (10 &divide; 3)</button>
-                    <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="Infinity" data-arith-op2="Infinity">&infin; &minus; &infin; (qNaN)</button>
-                    <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="10" data-arith-op2="0">10 &divide; 0 (+&infin;)</button>
-                    <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="0" data-arith-op2="0">0 &divide; 0 (qNaN)</button>
+                <!-- Complete Test-Case Suite (Subtraction, Division, Hex Inputs, Special & Invalid) -->
+                <div class="presets" aria-label="Test Case Examples">
+                    <div class="preset-group">
+                        <span class="presets-label">Subtraction</span>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="12.5" data-arith-op2="0.00375">Normal (12.5 &minus; 0.00375)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="3.75" data-arith-op2="12.5">Neg Result (3.75 &minus; 12.5)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="12.5" data-arith-op2="-3.75">Effective Add (12.5 &minus; -3.75)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="10.5" data-arith-op2="10.5">Cancel (10.5 &minus; 10.5)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="1" data-arith-op2="5e-17">GRS Tie (1 &minus; 5e-17)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="1" data-arith-op2="5.000000000000001e-17">Sticky Borrow (1 &minus; 5.000...1e-17)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="9.999999999999999" data-arith-op2="-1e-15">Carry-Out (9.999...9 + 1e-15)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="1.23e-390" data-arith-op2="0.03e-390">Subnormal Sub</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="9.999999999999999e384" data-arith-op2="-1e369">Sub Overflow</button>
+                    </div>
+                    <div class="preset-group">
+                        <span class="presets-label">Division</span>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="10" data-arith-op2="2">Exact (10 &divide; 2)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="1" data-arith-op2="3">Repeating (1 &divide; 3)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="2" data-arith-op2="3">Round-Up (2 &divide; 3)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="-22" data-arith-op2="7">Negative (-22 &divide; 7)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="3000000000000003" data-arith-op2="2">GRS Tie Odd</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="3000000000000001" data-arith-op2="2">GRS Tie Even</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="1e-385" data-arith-op2="100">Subnormal Div</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="9e384" data-arith-op2="0.1">Div Overflow</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="1e-390" data-arith-op2="1e20">Div Underflow</button>
+                    </div>
+                    <div class="preset-group">
+                        <span class="presets-label">IEEE Hex</span>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="hex" data-arith-op="sub" data-arith-op1="22340000000000A5" data-arith-op2="22300000000001F5">Hex Sub (12.5 &minus; 3.75)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="hex" data-arith-op="sub" data-arith-op1="A2300000000049C5" data-arith-op2="2234000000000001">Hex Sub (-123.45 &minus; 0.1)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="hex" data-arith-op="div" data-arith-op1="2238000000000010" data-arith-op2="2238000000000003">Hex Div (10 &divide; 3)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="hex" data-arith-op="div" data-arith-op1="A2300000000049C5" data-arith-op2="2238000000000010">Hex Div (-123.45 &divide; 10)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="hex" data-arith-op="sub" data-arith-op1="7800000000000000" data-arith-op2="7800000000000000">Hex &infin; &minus; &infin; (qNaN)</button>
+                        <button type="button" class="preset-chip" data-arith-preset="1" data-arith-format="hex" data-arith-op="div" data-arith-op1="7E00000000000000" data-arith-op2="2238000000000002">Hex sNaN &divide; 2</button>
+                    </div>
+                    <div class="preset-group">
+                        <span class="presets-label">Special / Error</span>
+                        <button type="button" class="preset-chip preset-chip-warn" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="-0" data-arith-op2="0">(-0) &minus; (+0) = -0</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="Infinity" data-arith-op2="Infinity">&infin; &minus; &infin; (qNaN)</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="Infinity" data-arith-op2="-Infinity">&infin; &minus; (-&infin;) = +&infin;</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="10" data-arith-op2="0">10 &divide; 0 (+&infin;)</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="10" data-arith-op2="-0">10 &divide; -0 (-&infin;)</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="0" data-arith-op2="0">0 &divide; 0 (qNaN)</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="Infinity" data-arith-op2="Infinity">&infin; &divide; &infin; (qNaN)</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-arith-preset="1" data-arith-format="decimal" data-arith-op="div" data-arith-op1="5" data-arith-op2="Infinity">5 &divide; &infin; (+0)</button>
+                        <button type="button" class="preset-chip preset-chip-warn" data-arith-preset="1" data-arith-format="decimal" data-arith-op="sub" data-arith-op1="NaN" data-arith-op2="5">NaN &minus; 5 (qNaN)</button>
+                        <button type="button" class="preset-chip preset-chip-danger" data-arith-preset="1" data-arith-format="hex" data-arith-op="sub" data-arith-op1="1234" data-arith-op2="2238000000000001">Invalid Hex (1234)</button>
+                    </div>
                 </div>
             </div>
 
+            <!-- Validation Alerts & IEEE 754 Exception Badges -->
             <p id="arith-error" class="error-text" role="alert"></p>
             <div id="arith-flags" class="flags-row"></div>
 
+            <!-- Step-by-Step GRS Walkthrough Console -->
             <h3 class="section-heading">Step-by-Step Solution (GRS Method)</h3>
             <div id="arith-steps" class="steps-box">-</div>
 
+            <!-- Final Encoded Result Table (Decimal, Spaced Binary, Hex) -->
             <h3 class="section-heading">Final Result</h3>
             <div class="table-wrap">
                 <table>
@@ -133,6 +188,7 @@
                 </table>
             </div>
 
+            <!-- Color Legend for the 64-Bit Decimal64 DPD Layout -->
             <div class="bit-legend">
                 <span class="bit-legend-title">Bit Layout (64 bits):</span>
                 <span class="bit-sign">Sign (1)</span>
@@ -147,6 +203,7 @@
         </footer>
     </div>
 
+    <!-- Offline-compatible Vanilla JS Modules -->
     <script src="js/decimal64.js"></script>
     <script src="js/arithmetic.js"></script>
 </body>
