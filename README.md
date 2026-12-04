@@ -10,8 +10,6 @@ A client-side Web Application with a Graphical User Interface (GUI) implementing
 * **Live Website:** [https://hoursforever.github.io/CSARCH2-MCO2/](https://hoursforever.github.io/CSARCH2-MCO2/)
 * Test cases screenshots google drive link: https://drive.google.com/drive/folders/1wcv2-O7xjpGz_1UBb6hHrSnKZizjP2pV?usp=sharing
 * Youtube demo link: https://www.youtube.com/watch?v=v4D8RvwvRd4
-* **Video Walkthrough (YouTube, 5–8 mins):** *(Insert YouTube link here once uploaded)*
-* **Test-Case Screenshots:** *(Add captured screenshots under `screenshots/` or embed them in the section below)*
 * **Repository Visibility:** Public GitHub repository containing complete well-commented source code and analysis write-up.
 
 > **Demo Tip:** Every page of the live web application includes categorized one-click **Examples** buttons covering all normal cases, edge/boundary cases, IEEE hex inputs, special cases, and invalid-input validation cases for fast walkthroughs and screenshot capture.
