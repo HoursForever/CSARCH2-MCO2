@@ -12,8 +12,6 @@ A client-side Web Application with a Graphical User Interface (GUI) implementing
 * Youtube demo link: https://www.youtube.com/watch?v=v4D8RvwvRd4
 * **Repository Visibility:** Public GitHub repository containing complete well-commented source code and analysis write-up.
 
-> **Demo Tip:** Every page of the live web application includes categorized one-click **Examples** buttons covering all normal cases, edge/boundary cases, IEEE hex inputs, special cases, and invalid-input validation cases for fast walkthroughs and screenshot capture.
-
 ---
 
 ## Project Specifications Covered
